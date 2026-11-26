@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sports Models Hub | Cameron Bartok</title>
+  <meta
+    name="description"
+    content="Quantitative sports prediction models built by Cameron Bartok, including NCAA Division I college basketball and upcoming sports modeling projects."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <nav class="top-nav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="brand" href="../">
+        <span>Cameron Bartok</span>
+        <span class="brand-sub">Data Science &amp; Sports Models</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-tab" href="../">About</a>
+        <a class="nav-tab" href="../cbb/">CBB Model</a>
+        <a class="nav-tab active" href="./" aria-current="page">More Models</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell">
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">Modeling Hub</p>
+        <h1>Sports Models</h1>
+        <p class="subtitle">
+          A central home for my quantitative sports prediction projects—starting with daily NCAA
+          basketball spreads and expanding to additional leagues over time.
+        </p>
+      </div>
+      <div class="header-meta">
+        <a class="btn" href="https://github.com/cbartok/sports_models" target="_blank" rel="noopener noreferrer">
+          View Code on GitHub
+        </a>
+      </div>
+    </header>
+
+    <section class="models-grid" aria-label="Models list">
+      <article class="model-card">
+        <div>
+          <span class="status-badge status-live">Live · Daily</span>
+          <h2>NCAA Men's Basketball</h2>
+          <p>
+            12-season Bayesian Model Averaging ensemble (LASSO, Random Forest, XGBoost, SVR)
+            combining KenPom, TeamRankings, rest-day adjustments, and live Vegas lines. Updated
+            daily at 7:00 AM PT.
+          </p>
+        </div>
+        <div>
+          <a class="btn btn-primary" href="../cbb/">Open CBB Predictions</a>
+        </div>
+      </article>
+
+      <article class="model-card upcoming">
+        <div>
+          <span class="status-badge status-planned">In Progress</span>
+          <h2>Future Sports Models</h2>
+          <p>
+            Space reserved for upcoming models (e.g., MLB, NFL, or college football). Each new
+            model will get its own tab here as soon as its daily pipeline is ready.
+          </p>
+        </div>
+        <div>
+          <a class="btn" href="https://github.com/cbartok/sports_models" target="_blank" rel="noopener noreferrer">
+            Follow on GitHub
+          </a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Cameron Bartok</span>
+      <div class="footer-links">
+        <a href="../">About</a>
+        <a href="../cbb/">CBB Model</a>
+        <a href="./">More Models</a>
+        <a href="https://github.com/cbartok" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/cameronbartok/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
