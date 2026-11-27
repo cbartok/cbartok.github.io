@@ -6,7 +6,7 @@
   <title>Sports Models Hub | Cameron Bartok</title>
   <meta
     name="description"
-    content="Quantitative sports prediction models built by Cameron Bartok, including NCAA Division I college basketball and upcoming sports modeling projects."
+    content="Quantitative sports prediction models built by Cameron Bartok, including NCAA Men's Basketball, NCAA FBS College Football, and NFL."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,8 +25,10 @@
       </a>
       <div class="nav-links">
         <a class="nav-tab" href="../">About</a>
-        <a class="nav-tab" href="../cbb/">CBB Model</a>
-        <a class="nav-tab active" href="./" aria-current="page">More Models</a>
+        <a class="nav-tab" href="../cbb/">CBB</a>
+        <a class="nav-tab" href="../cfb/">CFB</a>
+        <a class="nav-tab" href="../nfl/">NFL</a>
+        <a class="nav-tab active" href="./" aria-current="page">Models</a>
       </div>
     </div>
   </nav>
@@ -37,8 +39,8 @@
         <p class="eyebrow">Modeling Hub</p>
         <h1>Sports Models</h1>
         <p class="subtitle">
-          A central home for my quantitative sports prediction projects—starting with daily NCAA
-          basketball spreads and expanding to additional leagues over time.
+          Automated quantitative spread prediction ensembles updated every morning around 7:00 AM PT
+          via GitHub Actions, comparing model outputs directly against live Vegas lines.
         </p>
       </div>
       <div class="header-meta">
@@ -51,16 +53,46 @@
     <section class="models-grid" aria-label="Models list">
       <article class="model-card">
         <div>
-          <span class="status-badge status-live">Live · Daily</span>
+          <span class="status-badge status-live">Live · Daily (Nov–Apr)</span>
           <h2>NCAA Men's Basketball</h2>
           <p>
-            12-season Bayesian Model Averaging ensemble (LASSO, Random Forest, XGBoost, SVR)
-            combining KenPom, TeamRankings, rest-day adjustments, and live Vegas lines. Updated
-            daily at 7:00 AM PT.
+            12-season EM-BMA ensemble (LASSO, Random Forest, XGBoost, SVR) combining KenPom,
+            TeamRankings, rest-day adjustments, and live ESPN/DraftKings spreads. Updated daily at
+            7:13 AM PT.
           </p>
         </div>
         <div>
           <a class="btn btn-primary" href="../cbb/">Open CBB Predictions</a>
+        </div>
+      </article>
+
+      <article class="model-card">
+        <div>
+          <span class="status-badge status-live">Live · Daily (Aug–Jan)</span>
+          <h2>NCAA FBS College Football</h2>
+          <p>
+            12-season EM-BMA ensemble (2014–2025) combining BCFToys F+/FEI, TeamRankings, rest-day
+            adjustments, and live ESPN/DraftKings spreads across the upcoming 7-day slate. Updated
+            daily at 7:17 AM PT.
+          </p>
+        </div>
+        <div>
+          <a class="btn btn-primary" href="../cfb/">Open CFB Predictions</a>
+        </div>
+      </article>
+
+      <article class="model-card">
+        <div>
+          <span class="status-badge status-live">Live · Daily (Sep–Feb)</span>
+          <h2>NFL Pro Football</h2>
+          <p>
+            16-season EM-BMA ensemble (2010–2025) combining nflverse EPA/play, TeamRankings
+            predictive &amp; SOS ratings, short-week/bye-week rest adjustments, and live
+            ESPN/DraftKings spreads. Updated daily at 7:21 AM PT.
+          </p>
+        </div>
+        <div>
+          <a class="btn btn-primary" href="../nfl/">Open NFL Predictions</a>
         </div>
       </article>
 
@@ -69,8 +101,8 @@
           <span class="status-badge status-planned">In Progress</span>
           <h2>Future Sports Models</h2>
           <p>
-            Space reserved for upcoming models (e.g., MLB, NFL, or college football). Each new
-            model will get its own tab here as soon as its daily pipeline is ready.
+            Space reserved for additional leagues (including MLB). Each new model will get its own
+            tab here as soon as its automated daily pipeline is ready.
           </p>
         </div>
         <div>
@@ -87,8 +119,10 @@
       <span>Cameron Bartok</span>
       <div class="footer-links">
         <a href="../">About</a>
-        <a href="../cbb/">CBB Model</a>
-        <a href="./">More Models</a>
+        <a href="../cbb/">CBB</a>
+        <a href="../cfb/">CFB</a>
+        <a href="../nfl/">NFL</a>
+        <a href="./">Models</a>
         <a href="https://github.com/cbartok" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://www.linkedin.com/in/cameronbartok/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       </div>
