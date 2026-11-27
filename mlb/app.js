@@ -94,7 +94,6 @@ function renderTable() {
       const hasOdds = g.book_away_ml !== null && g.book_home_ml !== null;
       const evPct = hasOdds ? g.best_ev * 100 : null;
       const evCls = hasOdds && g.best_ev >= 0.025 ? "edge-strong" : "edge-mild";
-      const kellyStr = hasOdds && g.best_kelly > 0 ? ` · ${(g.best_kelly * 100).toFixed(2)}% Kelly` : "";
 
       return `
         <tr>
@@ -120,7 +119,7 @@ function renderTable() {
           <td>
             ${
               hasOdds
-                ? `<span class="edge-badge mono ${evCls}">${g.best_side} ${fmtMl(g.best_ml)} (${evPct >= 0 ? "+" : ""}${evPct.toFixed(1)}%)</span><div class="matchup-sub">${kellyStr ? kellyStr.slice(3) : "No Kelly bet"}</div>`
+                ? `<span class="edge-badge mono ${evCls}">${g.best_side} ${fmtMl(g.best_ml)} (${evPct >= 0 ? "+" : ""}${evPct.toFixed(1)}% EV)</span><div class="matchup-sub">Mkt No-Vig: ${(g.best_side === g.away_abbr ? g.no_vig_away * 100 : g.no_vig_home * 100).toFixed(1)}%</div>`
                 : `<span class="muted mono">—</span>`
             }
           </td>
