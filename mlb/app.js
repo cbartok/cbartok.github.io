@@ -32,6 +32,7 @@ function fmtMl(val) {
 }
 
 function updateSummary(payload) {
+  if (window.renderSeasonBanner) window.renderSeasonBanner("mlb", payload);
   const games = payload.games || [];
   const officialCount = games.filter((g) => g.lineup_status === "official").length;
   const withEv = games.filter((g) => g.best_ev !== null && g.best_ev !== undefined);

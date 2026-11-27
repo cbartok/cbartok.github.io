@@ -55,6 +55,7 @@ function getModelLean(g) {
 }
 
 function updateSummary(payload) {
+  if (window.renderSeasonBanner) window.renderSeasonBanner("cbb", payload);
   const games = payload.games || [];
   const withOdds = games.filter((g) => g.spread !== null && g.spread !== undefined);
   els.statTotal.textContent = games.length;
