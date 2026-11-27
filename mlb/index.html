@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily MLB Win-Probability &amp; Fair Odds | Cameron Bartok</title>
+  <meta
+    name="description"
+    content="Daily MLB win-probability, expected runs, fair moneylines, and +EV / Quarter-Kelly comparisons powered by Runs Above Average (RAA) and Pythagenpat."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <nav class="top-nav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="brand" href="../">
+        <span>Cameron Bartok</span>
+        <span class="brand-sub">Data Science &amp; Sports Models</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-tab" href="../">About</a>
+        <a class="nav-tab" href="../cbb/">CBB</a>
+        <a class="nav-tab" href="../cfb/">CFB</a>
+        <a class="nav-tab" href="../nfl/">NFL</a>
+        <a class="nav-tab active" href="./" aria-current="page">MLB</a>
+        <a class="nav-tab" href="../models/">Models</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell">
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">MLB Baseball · RAA &amp; Pythagenpat Model</p>
+        <h1>Daily Win Probabilities &amp; Fair Odds</h1>
+        <p class="subtitle">
+          Updated every 30 minutes (7 AM – 7:30 PM PT, Mar–Oct). Runs once with projected lineups,
+          upgrades automatically when both official lineups drop, refreshes DraftKings moneylines
+          pregame, and locks predictions &amp; closing odds once first pitch occurs.
+        </p>
+      </div>
+
+      <div class="header-meta">
+        <p id="slate-text" class="updated-text" style="font-weight: 600;"></p>
+        <p id="updated-text" class="updated-text">Loading...</p>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="Slate summary">
+      <article class="stat-card">
+        <p class="stat-label">MLB Games on Slate</p>
+        <p id="stat-total" class="stat-value mono">—</p>
+        <p id="stat-official" class="stat-sub">Official vs. projected lineups</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">+EV Plays (≥ 2.5%)</p>
+        <p id="stat-ev-count" class="stat-value mono">—</p>
+        <p class="stat-sub">Against live DraftKings moneylines</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">Top Model Edge</p>
+        <p id="stat-top-ev" class="stat-value mono">—</p>
+        <p id="stat-top-matchup" class="stat-sub">—</p>
+      </article>
+    </section>
+
+    <section class="controls-bar" aria-label="Filter and search controls">
+      <div class="search-wrap">
+        <input
+          id="team-search"
+          class="search-input"
+          type="search"
+          placeholder="Search team or pitcher (e.g. Mariners, Yankees, Dodgers)..."
+          aria-label="Search by team or pitcher"
+        />
+      </div>
+
+      <div class="filter-pills" role="group" aria-label="Quick filters">
+        <button class="pill-btn active" data-filter="all" type="button">All Games</button>
+        <button class="pill-btn" data-filter="official" type="button">Official Lineups</button>
+        <button class="pill-btn" data-filter="ev" type="button">+EV ≥ 2.5%</button>
+        <button class="pill-btn" data-filter="preview" type="button">Pre-Game Only</button>
+      </div>
+    </section>
+
+    <section class="table-card" aria-label="MLB predictions table">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="game_time_utc">Matchup &amp; Pitchers</th>
+              <th>Status</th>
+              <th>Exp Runs (A–H)</th>
+              <th class="sortable" data-sort="p_home">Model % / Fair ML</th>
+              <th>DraftKings ML</th>
+              <th class="sortable" data-sort="best_ev">Best EV &amp; 0.25x Kelly</th>
+            </tr>
+          </thead>
+          <tbody id="predictions-body">
+            <tr>
+              <td colspan="6" class="empty-state">Loading MLB predictions...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="models-grid" style="margin-top: 1.5rem;" aria-label="Model notes and disclaimer">
+      <article class="card">
+        <h2 class="section-title">Methodology</h2>
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-muted);">
+          Matchup-level Runs Above Average (Statcast xwOBA/xERA, L/R platoon splits, 2-day bullpen
+          fatigue, OAA defense, catcher framing, and 5-year park factors) converted via Pythagenpat
+          and an empirically calibrated Home-Field Advantage (+0.1254 log-odds). Source code in
+          <a href="https://github.com/cbartok/sports_models/tree/master/MLB" target="_blank" rel="noopener noreferrer">cbartok/sports_models/MLB</a>.
+        </p>
+      </article>
+      <article class="card">
+        <h2 class="section-title">Disclaimer</h2>
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-muted);">
+          For informational and entertainment purposes only. All numbers shown are automated
+          statistical model outputs—not betting advice, financial recommendations, or guarantees
+          of any outcome.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>MLB Model: Statcast RAA · Bullpen Fatigue · Pythagenpat · Empirical HFA</span>
+      <div class="footer-links">
+        <a href="../">About</a>
+        <a href="../cbb/">CBB</a>
+        <a href="../cfb/">CFB</a>
+        <a href="../nfl/">NFL</a>
+        <a href="./">MLB</a>
+        <a href="../models/">Models</a>
+        <a href="https://github.com/cbartok/sports_models" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
