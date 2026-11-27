@@ -14,7 +14,6 @@ const state = {
 };
 
 const els = {
-  dateSelect: document.getElementById("date-select"),
   updatedText: document.getElementById("updated-text"),
   statTotal: document.getElementById("stat-total"),
   statOdds: document.getElementById("stat-odds"),
@@ -151,18 +150,6 @@ async function loadPredictions(file = "latest.json") {
   }
 }
 
-async function loadAvailableDates() {
-  try {
-    const resp = await fetch(`${DATA_BASE}/dates.json?t=${Date.now()}`);
-    if (!resp.ok) return;
-    const dates = await resp.json();
-    if (!Array.isArray(dates) || !dates.length) return;
-    els.dateSelect.innerHTML = dates
-      .map((d, idx) => `<option value="${d}.json">${idx === 0 ? `${d} (Latest)` : d}</option>`)
-      .join("");
-  } catch {}
-}
-
 els.searchInput.addEventListener("input", (e) => { state.search = e.target.value; renderTable(); });
 els.pillBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -186,5 +173,4 @@ els.headers.forEach((th) => {
     renderTable();
   });
 });
-els.dateSelect.addEventListener("change", (e) => loadPredictions(e.target.value));
-loadAvailableDates().then(() => loadPredictions("latest.json"));
+loadPredictions("latest.json");
