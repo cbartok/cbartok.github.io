@@ -98,6 +98,22 @@ function getFilteredGames() {
     });
 }
 
+function formatInjuryLine(g) {
+  const away = Array.isArray(g.away_injuries) ? g.away_injuries : [];
+  const home = Array.isArray(g.home_injuries) ? g.home_injuries : [];
+  const total = away.length + home.length;
+  if (!total) return "";
+  const all = [...away, ...home];
+  const hasQb = all.some((x) => x.includes("(QB,"));
+  const fmt = (list) => list.map((x) => (x.includes("(QB,") ? `<strong>${x}</strong>` : x)).join(", ");
+  const lines = [];
+  if (away.length) lines.push(`<div><strong>${g.away_name}:</strong> ${fmt(away)}</div>`);
+  if (home.length) lines.push(`<div><strong>${g.home_name}:</strong> ${fmt(home)}</div>`);
+  const label = hasQb ? `⚠ QB Out/Doubtful (${total} listed)` : `Injuries (${total})`;
+  const color = hasQb ? "#b45309" : "var(--text-muted)";
+  return `<details class="matchup-sub" style="margin-top:0.2rem;"><summary style="cursor:pointer;color:${color};font-weight:${hasQb ? 600 : 500};">${label}</summary><div style="margin-top:0.25rem;line-height:1.4;">${lines.join("")}</div></details>`;
+}
+
 function renderTable() {
   const rows = getFilteredGames();
   if (!rows.length) {
@@ -117,6 +133,7 @@ function renderTable() {
             <div class="matchup-cell">
               <span class="matchup-teams">${g.away_name} ${isNeutral ? "vs." : "@"} ${g.home_name}</span>
               <span class="matchup-sub">${g.date || ""}</span>
+              ${formatInjuryLine(g)}
             </div>
           </td>
           <td><span class="site-badge ${isNeutral ? "neutral" : ""}">${isNeutral ? "Neutral" : "Home"}</span></td>
