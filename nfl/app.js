@@ -104,12 +104,12 @@ function formatInjuryLine(g) {
   const total = away.length + home.length;
   if (!total) return "";
   const all = [...away, ...home];
-  const hasQb = all.some((x) => x.includes("(QB,"));
+  const hasQb = Boolean(g.starter_qb_out);
   const fmt = (list) => list.map((x) => (x.includes("(QB,") ? `<strong>${x}</strong>` : x)).join(", ");
   const lines = [];
   if (away.length) lines.push(`<div><strong>${g.away_name}:</strong> ${fmt(away)}</div>`);
   if (home.length) lines.push(`<div><strong>${g.home_name}:</strong> ${fmt(home)}</div>`);
-  const label = hasQb ? `⚠ QB Out/Doubtful (${total} listed)` : `Injuries (${total})`;
+  const label = hasQb ? `⚠ Starting QB Out (${total} listed)` : `Injuries (${total})`;
   const color = hasQb ? "#b45309" : "var(--text-muted)";
   return `<details class="matchup-sub" style="margin-top:0.2rem;"><summary style="cursor:pointer;color:${color};font-weight:${hasQb ? 600 : 500};">${label}</summary><div style="margin-top:0.25rem;line-height:1.4;">${lines.join("")}</div></details>`;
 }
