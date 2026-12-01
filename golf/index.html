@@ -124,10 +124,11 @@
         <p style="margin: 0; font-size: 0.92rem; color: var(--text-muted);">
           Field-strength-adjusted Strokes Gained across PGA Tour, DP World Tour, and Korn Ferry Tour
           rounds with empirically estimated cross-tour offsets, blending 65% long-term skill
-          (65-round half-life) and 35% recent form (10-round half-life). Exact 72-hole outright win
-          probabilities are computed via 160-point Gaussian numerical integration (&sigma; = 2.83)
-          and compared against live FanDuel outright odds with power-devigged market probabilities.
-          Source code in
+          (65-round half-life) and 35% recent form (10-round half-life), plus course-aware
+          adjustments for turf/grass fit (Bermuda, Bentgrass, Poa Annua, Links) and Ridge-regularized
+          per-course Strokes Gained profiles. Exact 72-hole outright win probabilities are computed
+          via 160-point Gaussian numerical integration (&sigma; = 2.83) and compared against live
+          FanDuel outright odds with power-devigged market probabilities. Source code in
           <a href="https://github.com/cbartok/sports_models/tree/master/Golf" target="_blank" rel="noopener noreferrer">cbartok/sports_models/Golf</a>.
         </p>
       </article>
