@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Model Results | Cameron Bartok</title>
+  <meta
+    name="description"
+    content="Live out-of-sample performance ledger tracking every automated prediction across CBB, CFB, NFL, MLB, and PGA Tour Golf."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <nav class="top-nav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="brand" href="../">
+        <span>Cameron Bartok</span>
+        <span class="brand-sub">Data Science &amp; Sports Models</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-tab" href="../">About</a>
+        <a class="nav-tab" href="../cbb/">CBB</a>
+        <a class="nav-tab" href="../cfb/">CFB</a>
+        <a class="nav-tab" href="../nfl/">NFL</a>
+        <a class="nav-tab" href="../mlb/">MLB</a>
+        <a class="nav-tab" href="../golf/">Golf</a>
+        <a class="nav-tab" href="../models/">Models</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell">
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">Live Transparency Ledger</p>
+        <h1>Model Results (No Cherry-Picking Allowed)</h1>
+        <p class="subtitle">
+          In the spirit of full transparency and mild public humiliation, this page tracks every
+          automated prediction my models publish, graded automatically once games go final.
+        </p>
+      </div>
+
+      <div class="header-meta">
+        <a class="btn" href="https://github.com/cbartok/sports_models/blob/master/tracking/RECORD.md" target="_blank" rel="noopener noreferrer">
+          View Raw Ledger on GitHub
+        </a>
+        <p id="updated-text" class="updated-text">Loading live record...</p>
+      </div>
+    </header>
+
+    <section class="stack" aria-label="Performance tables">
+      <div>
+        <h2 class="section-title">Spread Models (ATS: Wins–Losses–Pushes)</h2>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sport</th>
+                  <th>All Games</th>
+                  <th>Edge ≥ 1.0</th>
+                  <th>Edge ≥ 2.0</th>
+                  <th>Edge ≥ 3.0</th>
+                  <th>Pending</th>
+                </tr>
+              </thead>
+              <tbody id="spread-body">
+                <tr>
+                  <td colspan="6" class="empty-state">Loading spread results...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">MLB Moneyline (Official Lineups Only, Flat 1u)</h2>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tier</th>
+                  <th>Record (Win %)</th>
+                  <th>Units</th>
+                  <th>Pending</th>
+                </tr>
+              </thead>
+              <tbody id="mlb-body">
+                <tr>
+                  <td colspan="4" class="empty-state">Loading MLB results...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">PGA Tour Golf Outrights (+EV Plays, Flat 1u)</h2>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tier</th>
+                  <th>Actual Wins (Expected)</th>
+                  <th>Units (ROI)</th>
+                  <th>Pending Picks</th>
+                </tr>
+              </thead>
+              <tbody id="golf-body">
+                <tr>
+                  <td colspan="4" class="empty-state">Loading Golf results...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p id="golf-meta" class="updated-text" style="margin-top: 0.6rem;"></p>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 1.75rem;" aria-label="Disclaimer">
+      <h2 class="section-title">Disclaimer</h2>
+      <p style="margin: 0; font-size: 0.94rem; color: var(--text-muted); line-height: 1.65;">
+        Every result here grades the raw automated model prediction as-is with zero intervention.
+        The models do not know if a team is resting starters, Dan Wilson will refuse to use his
+        best bullpen arms in a tie game, or if Aaron Rodgers is going to do an interview on The Pat
+        McAfee Show. As always, this is a personal data science experiment for informational and
+        entertainment purposes only. All predictions are statistical outputs and not betting advice
+        or guarantees of any outcome which should be obvious based on the results seen here.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Cameron Bartok · Live Out-of-Sample Transparency Ledger</span>
+      <div class="footer-links">
+        <a href="../">About</a>
+        <a href="../cbb/">CBB</a>
+        <a href="../cfb/">CFB</a>
+        <a href="../nfl/">NFL</a>
+        <a href="../mlb/">MLB</a>
+        <a href="../golf/">Golf</a>
+        <a href="../models/">Models</a>
+        <a href="https://github.com/cbartok/sports_models" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
