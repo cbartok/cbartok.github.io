@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PGA Tour Golf Outright Win Probabilities &amp; Fair Odds | Cameron Bartok</title>
+  <meta
+    name="description"
+    content="Weekly PGA Tour outright win probabilities, expected Strokes Gained, fair American odds, and +EV comparisons powered by multi-tour field-strength-adjusted Strokes Gained."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <nav class="top-nav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="brand" href="../">
+        <span>Cameron Bartok</span>
+        <span class="brand-sub">Data Science &amp; Sports Models</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-tab" href="../">About</a>
+        <a class="nav-tab" href="../cbb/">CBB</a>
+        <a class="nav-tab" href="../cfb/">CFB</a>
+        <a class="nav-tab" href="../nfl/">NFL</a>
+        <a class="nav-tab" href="../mlb/">MLB</a>
+        <a class="nav-tab active" href="./" aria-current="page">Golf</a>
+        <a class="nav-tab" href="../models/">Models</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell">
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">PGA Tour Golf · Multi-Tour Strokes Gained Model</p>
+        <h1 id="tournament-heading">PGA Tour Outright Win Probabilities</h1>
+        <p class="subtitle">
+          Multi-tour field-strength-adjusted Strokes Gained (PGA, DP World Tour, Korn Ferry) with
+          exact 4-round Gaussian win integration. Refreshes field &amp; live FanDuel outright odds
+          before Round 1 tee-off, then locks pre-tournament probabilities &amp; closing odds once
+          play begins.
+        </p>
+      </div>
+
+      <div class="header-meta">
+        <p id="tournament-dates" class="updated-text" style="font-weight: 600;"></p>
+        <p id="updated-text" class="updated-text">Loading...</p>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="Tournament summary">
+      <article class="stat-card">
+        <p class="stat-label">Tournament Field</p>
+        <p id="stat-field" class="stat-value mono">—</p>
+        <p id="stat-status" class="stat-sub">Loading tournament status...</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">Model Favorite</p>
+        <p id="stat-fav-prob" class="stat-value mono">—</p>
+        <p id="stat-fav-name" class="stat-sub">—</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">+EV Outrights</p>
+        <p id="stat-ev-count" class="stat-value mono">—</p>
+        <p id="stat-book-hold" class="stat-sub">Against live FanDuel outrights</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">Top Model Edge</p>
+        <p id="stat-top-ev" class="stat-value mono">—</p>
+        <p id="stat-top-player" class="stat-sub">—</p>
+      </article>
+    </section>
+
+    <section class="controls-bar" aria-label="Filter and search controls">
+      <div class="search-wrap">
+        <input
+          id="player-search"
+          class="search-input"
+          type="search"
+          placeholder="Search golfer or source tour (e.g. Scheffler, Fitzpatrick, EUR)..."
+          aria-label="Search by golfer or source tour"
+        />
+      </div>
+
+      <div class="filter-pills" role="group" aria-label="Quick filters">
+        <button class="pill-btn active" data-filter="all" type="button">All Players</button>
+        <button class="pill-btn" data-filter="ev" type="button">+EV Only</button>
+        <button class="pill-btn" data-filter="top10" type="button">Top 10 Model</button>
+        <button class="pill-btn" data-filter="odds" type="button">Has Odds</button>
+      </div>
+    </section>
+
+    <section class="table-card" aria-label="Golf outright predictions table">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="name">Golfer</th>
+              <th class="sortable" data-sort="expected_sg">Exp SG / Rd</th>
+              <th>SG Splits (OTT / APP / ARG / Putt)</th>
+              <th class="sortable" data-sort="model_win_prob">Model % / Fair Odds</th>
+              <th id="book-col-header" class="sortable" data-sort="book_odds">FanDuel Odds</th>
+              <th class="sortable" data-sort="ev_pct">EV (vs Vigged)</th>
+            </tr>
+          </thead>
+          <tbody id="predictions-body">
+            <tr>
+              <td colspan="6" class="empty-state">Loading PGA Tour predictions...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="models-grid" style="margin-top: 1.5rem;" aria-label="Model notes and disclaimer">
+      <article class="card">
+        <h2 class="section-title">Methodology</h2>
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-muted);">
+          Field-strength-adjusted Strokes Gained across PGA Tour, DP World Tour, and Korn Ferry Tour
+          rounds with empirically estimated cross-tour offsets, blending 65% long-term skill
+          (65-round half-life) and 35% recent form (10-round half-life). Exact 72-hole outright win
+          probabilities are computed via 160-point Gaussian numerical integration (&sigma; = 2.83)
+          and compared against live FanDuel outright odds with power-devigged market probabilities.
+          Source code in
+          <a href="https://github.com/cbartok/sports_models/tree/master/Golf" target="_blank" rel="noopener noreferrer">cbartok/sports_models/Golf</a>.
+        </p>
+      </article>
+      <article class="card">
+        <h2 class="section-title">Disclaimer</h2>
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-muted);">
+          For informational and entertainment purposes only. All numbers shown are automated
+          statistical model outputs—not betting advice, financial recommendations, or guarantees
+          of any outcome.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Golf Model: Multi-Tour Strokes Gained · Dual-Half-Life Form · 4-Round Gaussian Integration</span>
+      <div class="footer-links">
+        <a href="../">About</a>
+        <a href="../cbb/">CBB</a>
+        <a href="../cfb/">CFB</a>
+        <a href="../nfl/">NFL</a>
+        <a href="../mlb/">MLB</a>
+        <a href="./">Golf</a>
+        <a href="../models/">Models</a>
+        <a href="https://github.com/cbartok/sports_models" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../season-status.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
