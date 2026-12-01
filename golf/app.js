@@ -198,6 +198,22 @@ function renderTable() {
         ? `<span class="mono" style="font-size: 0.84rem;">${fmtSg(p.sg_ott)} / ${fmtSg(p.sg_app)} / ${fmtSg(p.sg_arg)} / ${fmtSg(p.sg_putt)}</span>`
         : `<span class="muted mono">—</span>`;
 
+      const hasMove =
+        hasOdds &&
+        p.open_book_odds !== null &&
+        p.open_book_odds !== undefined &&
+        Number(p.book_odds) !== Number(p.open_book_odds);
+      let moveHtml = "";
+      if (hasMove) {
+        const shortened = Number(p.book_odds) < Number(p.open_book_odds);
+        const arrow = shortened ? "▾" : "▴";
+        const color = shortened ? "var(--accent)" : "var(--rose)";
+        const title = shortened
+          ? `Shortened from ${fmtAmerican(p.open_book_odds)} open (steam)`
+          : `Drifted from ${fmtAmerican(p.open_book_odds)} open`;
+        moveHtml = ` <span style="font-size: 0.75rem; font-weight: 600; color: ${color};" title="${title}">${arrow} ${fmtAmerican(p.open_book_odds)}</span>`;
+      }
+
       return `
         <tr>
           <td>
@@ -225,7 +241,7 @@ function renderTable() {
           <td class="mono">
             ${
               hasOdds
-                ? `<div>${fmtAmerican(p.book_odds)}</div><div class="matchup-sub">Mkt No-Vig: ${fmtPct(p.market_devig_prob)}</div>`
+                ? `<div>${fmtAmerican(p.book_odds)}${moveHtml}</div><div class="matchup-sub">Mkt No-Vig: ${fmtPct(p.market_devig_prob)}</div>`
                 : `<span class="muted">—</span>`
             }
           </td>

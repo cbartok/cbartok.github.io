@@ -4,7 +4,7 @@
     cfb: { name: "NCAA FBS College Football", months: [8, 9, 10, 11, 12, 1], returns: "August", schedule: "Daily · 7:17 AM PT" },
     nfl: { name: "NFL Pro Football", months: [9, 10, 11, 12, 1, 2], returns: "September", schedule: "Daily · 7:21 AM PT" },
     mlb: { name: "MLB Baseball", months: [3, 4, 5, 6, 7, 8, 9, 10], returns: "March", schedule: "Every 30m · 7 AM–7:30 PM PT" },
-    golf: { name: "PGA Tour Golf", months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], returns: "January", schedule: "Weekly · Pre-Tournament & Live Sync" },
+    golf: { name: "PGA Tour Golf", months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], returns: "January", schedule: "Mon–Thu 1 AM PT & Sun Final" },
   };
 
   function isInSeason(sportKey) {
