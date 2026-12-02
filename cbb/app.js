@@ -114,6 +114,29 @@ function formatInjuryLine(g) {
   return `<details class="matchup-sub" style="margin-top:0.2rem;"><summary style="cursor:pointer;color:${color};font-weight:${hasQb ? 600 : 500};">${label}</summary><div style="margin-top:0.25rem;line-height:1.4;">${lines.join("")}</div></details>`;
 }
 
+function formatScoreLine(g) {
+  if (!g.game_state || g.game_state === "Preview") return "";
+  if (g.away_score === null || g.away_score === undefined || g.home_score === null || g.home_score === undefined) {
+    return "";
+  }
+  const scoreTxt = `${g.away_name} ${g.away_score} – ${g.home_name} ${g.home_score}`;
+  if (g.game_state === "Live") {
+    return `<span class="matchup-sub mono" style="color:var(--accent);font-weight:600;">LIVE (${g.status_detail || "In Progress"}): ${scoreTxt}</span>`;
+  }
+  return `<span class="matchup-sub mono" style="font-weight:600;">${g.status_detail || "Final"}: ${scoreTxt}</span>`;
+}
+
+function formatResultBadge(g) {
+  if (!g.pick_result) return "";
+  if (g.pick_result === "W") {
+    return ` <span class="edge-badge edge-strong mono" style="font-size:0.72rem;padding:0.12rem 0.42rem;margin-left:0.3rem;">W</span>`;
+  }
+  if (g.pick_result === "L") {
+    return ` <span class="edge-badge mono" style="background:var(--rose-soft);color:var(--rose);font-size:0.72rem;padding:0.12rem 0.42rem;margin-left:0.3rem;">L</span>`;
+  }
+  return ` <span class="edge-badge edge-mild mono" style="font-size:0.72rem;padding:0.12rem 0.42rem;margin-left:0.3rem;">P</span>`;
+}
+
 function renderTable() {
   const rows = getFilteredGames();
   if (!rows.length) {
@@ -133,6 +156,7 @@ function renderTable() {
             <div class="matchup-cell">
               <span class="matchup-teams">${g.away_name} ${isNeutral ? "vs." : "@"} ${g.home_name}</span>
               <span class="matchup-sub">${g.date || ""}</span>
+              ${formatScoreLine(g)}
               ${formatInjuryLine(g)}
             </div>
           </td>
@@ -140,7 +164,7 @@ function renderTable() {
           <td class="mono">${fmtSpread(g.spread)}</td>
           <td class="mono">${fmtSigned(g.prediction)}</td>
           <td>${hasOdds ? `<span class="edge-badge mono ${edgeClass}">${fmtSigned(g.difference)}</span>` : `<span class="muted mono">—</span>`}</td>
-          <td><span class="lean-text ${lean.cls}">${lean.text}</span></td>
+          <td><span class="lean-text ${lean.cls}">${lean.text}</span>${formatResultBadge(g)}</td>
         </tr>`;
     })
     .join("");
