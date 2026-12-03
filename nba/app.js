@@ -92,6 +92,12 @@ function getFilteredGames() {
     .sort((a, b) => {
       const dir = state.sortDir === "asc" ? 1 : -1;
       const key = state.sortKey;
+      if (key === "start_time") {
+        const ta = a.start_time_utc ? Date.parse(a.start_time_utc) : Number.MAX_SAFE_INTEGER;
+        const tb = b.start_time_utc ? Date.parse(b.start_time_utc) : Number.MAX_SAFE_INTEGER;
+        if (ta !== tb) return (ta - tb) * dir;
+        return String(a.away_name || "").localeCompare(String(b.away_name || "")) * dir;
+      }
       if (key === "away_name" || key === "home_name") return a[key].localeCompare(b[key]) * dir;
       const getNum = (row) => {
         if (key === "abs_edge") return row.difference === null || row.difference === undefined ? -1 : Math.abs(Number(row.difference));
@@ -156,12 +162,13 @@ function renderTable() {
       const lean = getModelLean(g);
       const isOff = g.lineup_status === "OFF";
       const poBadge = Number(g.is_playoffs) === 1 ? ` <span class="site-badge neutral">Playoffs</span>` : "";
+      const tipStr = g.tip_pt || g.start_time_pt || "";
       return `
         <tr>
           <td>
             <div class="matchup-cell">
               <span class="matchup-teams">${g.away_name} @ ${g.home_name}${poBadge}</span>
-              <span class="matchup-sub">${g.date || ""}${g.tip_pt ? ` · ${g.tip_pt}` : ""}</span>
+              <span class="matchup-sub">${g.date || ""}${tipStr ? ` · ${tipStr}` : ""}</span>
               ${formatScoreLine(g)}
               ${formatInjuryLine(g)}
             </div>
@@ -216,7 +223,7 @@ els.headers.forEach((th) => {
   th.addEventListener("click", () => {
     const key = th.dataset.sort;
     if (state.sortKey === key) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
-    else { state.sortKey = key; state.sortDir = key === "away_name" ? "asc" : "desc"; }
+    else { state.sortKey = key; state.sortDir = key === "away_name" || key === "start_time" ? "asc" : "desc"; }
     updateSortHeaders();
     renderTable();
   });

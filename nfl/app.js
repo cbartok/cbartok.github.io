@@ -88,6 +88,12 @@ function getFilteredGames() {
     .sort((a, b) => {
       const dir = state.sortDir === "asc" ? 1 : -1;
       const key = state.sortKey;
+      if (key === "start_time") {
+        const ta = a.start_time_utc ? Date.parse(a.start_time_utc) : Number.MAX_SAFE_INTEGER;
+        const tb = b.start_time_utc ? Date.parse(b.start_time_utc) : Number.MAX_SAFE_INTEGER;
+        if (ta !== tb) return (ta - tb) * dir;
+        return String(a.away_name || "").localeCompare(String(b.away_name || "")) * dir;
+      }
       if (key === "away_name" || key === "home_name") return a[key].localeCompare(b[key]) * dir;
       const getNum = (row) => {
         if (key === "abs_edge") return row.difference === null || row.difference === undefined ? -1 : Math.abs(Number(row.difference));
@@ -155,7 +161,7 @@ function renderTable() {
           <td>
             <div class="matchup-cell">
               <span class="matchup-teams">${g.away_name} ${isNeutral ? "vs." : "@"} ${g.home_name}</span>
-              <span class="matchup-sub">${g.date || ""}</span>
+              <span class="matchup-sub">${g.date || ""}${g.start_time_pt ? ` · ${g.start_time_pt}` : ""}</span>
               ${formatScoreLine(g)}
               ${g.away_qb && g.home_qb ? `<span class="matchup-sub">${g.away_qb} vs ${g.home_qb}</span>` : ""}
               ${formatInjuryLine(g)}
@@ -211,7 +217,7 @@ els.headers.forEach((th) => {
   th.addEventListener("click", () => {
     const key = th.dataset.sort;
     if (state.sortKey === key) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
-    else { state.sortKey = key; state.sortDir = key === "away_name" ? "asc" : "desc"; }
+    else { state.sortKey = key; state.sortDir = key === "away_name" || key === "start_time" ? "asc" : "desc"; }
     updateSortHeaders();
     renderTable();
   });
