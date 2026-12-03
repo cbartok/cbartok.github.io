@@ -148,10 +148,6 @@ function renderTable() {
       const hasOdds = g.spread !== null && g.spread !== undefined;
       const absEdge = hasOdds ? Math.abs(Number(g.difference)) : 0;
       const edgeClass = hasOdds && absEdge >= 2.0 ? "edge-strong" : "edge-mild";
-      const largeGapNote =
-        hasOdds && absEdge >= 3.5
-          ? `<div class="matchup-sub" style="color:var(--amber);font-weight:600;margin-top:0.2rem;" title="In 2024–2025 out-of-sample testing, NFL edges ≥ 3.5 pts often reflect non-EPA context (injuries, backup QBs, or resting starters).">⚠ Large Vegas gap — check injuries/starters</div>`
-          : "";
       const lean = getModelLean(g);
       const isNeutral = Number(g.neutral) === 1;
       return `
@@ -168,7 +164,7 @@ function renderTable() {
           <td><span class="site-badge ${isNeutral ? "neutral" : ""}">${isNeutral ? "Neutral" : "Home"}</span></td>
           <td class="mono">${fmtSpread(g.spread)}</td>
           <td class="mono">${fmtSigned(g.prediction)}</td>
-          <td>${hasOdds ? `<span class="edge-badge mono ${edgeClass}">${fmtSigned(g.difference)}</span>${largeGapNote}` : `<span class="muted mono">—</span>`}</td>
+          <td>${hasOdds ? `<span class="edge-badge mono ${edgeClass}">${fmtSigned(g.difference)}</span>` : `<span class="muted mono">—</span>`}</td>
           <td><span class="lean-text ${lean.cls}">${lean.text}</span>${formatResultBadge(g)}</td>
         </tr>`;
     })
