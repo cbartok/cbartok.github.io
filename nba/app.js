@@ -1,0 +1,224 @@
+const DATA_BASE =
+  window.location.hostname === "cbartok.github.io"
+    ? "/sports_models/data/nba"
+    : "https://cbartok.github.io/sports_models/data/nba";
+
+const state = {
+  payload: null,
+  games: [],
+  search: "",
+  filter: "all",
+  minEdge: 0,
+  sortKey: "abs_edge",
+  sortDir: "desc",
+};
+
+const els = {
+  updatedText: document.getElementById("updated-text"),
+  statTotal: document.getElementById("stat-total"),
+  statOfficial: document.getElementById("stat-official"),
+  statOdds: document.getElementById("stat-odds"),
+  statTopEdge: document.getElementById("stat-top-edge"),
+  statTopMatchup: document.getElementById("stat-top-matchup"),
+  searchInput: document.getElementById("team-search"),
+  pillBtns: document.querySelectorAll(".pill-btn"),
+  edgeSlider: document.getElementById("min-edge-slider"),
+  edgeSliderVal: document.getElementById("min-edge-val"),
+  tbody: document.getElementById("predictions-body"),
+  headers: document.querySelectorAll("thead th.sortable"),
+};
+
+function fmtSigned(val) {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+  const num = Number(val);
+  return num > 0 ? `+${num.toFixed(2)}` : num.toFixed(2);
+}
+
+function fmtSpread(val) {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+  const num = Number(val);
+  return num > 0 ? `+${num.toFixed(1)}` : num.toFixed(1);
+}
+
+function getModelLean(g) {
+  if (g.spread === null || g.spread === undefined || g.difference === null || g.difference === undefined) {
+    const fav = g.prediction >= 0 ? g.home_name : g.away_name;
+    return { text: `${fav} by ${Math.abs(g.prediction).toFixed(1)}`, cls: "muted" };
+  }
+  const diff = Number(g.difference);
+  if (Math.abs(diff) < 0.05) return { text: "No Edge", cls: "muted" };
+  if (diff > 0) {
+    const homeLine = -Number(g.spread);
+    return { text: `${g.home_name} (${homeLine > 0 ? "+" : ""}${homeLine.toFixed(1)})`, cls: "lean-home" };
+  }
+  const awayLine = Number(g.spread);
+  return { text: `${g.away_name} (${awayLine > 0 ? "+" : ""}${awayLine.toFixed(1)})`, cls: "lean-away" };
+}
+
+function updateSummary(payload) {
+  if (window.renderSeasonBanner) window.renderSeasonBanner("nba", payload);
+  const games = payload.games || [];
+  const withOdds = games.filter((g) => g.spread !== null && g.spread !== undefined);
+  const offCount = games.filter((g) => g.lineup_status === "OFF").length;
+  els.statTotal.textContent = games.length;
+  els.statOfficial.textContent = `${offCount}/${games.length} confirmed starting lineups`;
+  els.statOdds.textContent = withOdds.length;
+  els.updatedText.textContent = payload.updated_at ? `Updated ${payload.updated_at}` : "";
+
+  if (withOdds.length > 0) {
+    const top = [...withOdds].sort((a, b) => Math.abs(b.difference) - Math.abs(a.difference))[0];
+    const lean = getModelLean(top);
+    els.statTopEdge.textContent = `${Math.abs(top.difference).toFixed(2)} pts`;
+    els.statTopMatchup.textContent = `${lean.text} (${top.away_abbr} @ ${top.home_abbr})`;
+  } else {
+    els.statTopEdge.textContent = "—";
+    els.statTopMatchup.textContent = "No Vegas lines posted yet";
+  }
+}
+
+function getFilteredGames() {
+  const q = state.search.trim().toLowerCase();
+  return state.games
+    .filter((g) => {
+      const hay = `${g.away_name} ${g.home_name} ${g.away_abbr} ${g.home_abbr}`.toLowerCase();
+      if (q && !hay.includes(q)) return false;
+      const hasOdds = g.spread !== null && g.spread !== undefined;
+      if (state.filter === "odds" && !hasOdds) return false;
+      if (state.filter === "official" && g.lineup_status !== "OFF") return false;
+      if (state.filter === "high-edge" && (!hasOdds || Math.abs(g.difference) < 2.0)) return false;
+      if (state.minEdge > 0 && (!hasOdds || Math.abs(g.difference) < state.minEdge)) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const dir = state.sortDir === "asc" ? 1 : -1;
+      const key = state.sortKey;
+      if (key === "away_name" || key === "home_name") return a[key].localeCompare(b[key]) * dir;
+      const getNum = (row) => {
+        if (key === "abs_edge") return row.difference === null || row.difference === undefined ? -1 : Math.abs(Number(row.difference));
+        const v = row[key];
+        return v === null || v === undefined ? -9999 : Number(v);
+      };
+      return (getNum(a) - getNum(b)) * dir;
+    });
+}
+
+function formatInjuryLine(g) {
+  const away = Array.isArray(g.away_injuries) ? g.away_injuries : [];
+  const home = Array.isArray(g.home_injuries) ? g.home_injuries : [];
+  const aDelta = Number(g.away_off_delta || 0) + Number(g.away_def_delta || 0);
+  const hDelta = Number(g.home_off_delta || 0) + Number(g.home_def_delta || 0);
+  const deltaTxt = `Avail Δ: ${g.away_abbr} ${aDelta >= 0 ? "+" : ""}${aDelta.toFixed(1)} · ${g.home_abbr} ${hDelta >= 0 ? "+" : ""}${hDelta.toFixed(1)}`;
+  const total = away.length + home.length;
+  if (!total) {
+    return `<span class="matchup-sub mono">${deltaTxt}</span>`;
+  }
+  const lines = [];
+  if (away.length) lines.push(`<div><strong>${g.away_abbr}:</strong> ${away.join(", ")}</div>`);
+  if (home.length) lines.push(`<div><strong>${g.home_abbr}:</strong> ${home.join(", ")}</div>`);
+  return `<details class="matchup-sub" style="margin-top:0.2rem;"><summary style="cursor:pointer;color:var(--text-muted);">${deltaTxt} · Injuries (${total})</summary><div style="margin-top:0.25rem;line-height:1.4;">${lines.join("")}</div></details>`;
+}
+
+function formatScoreLine(g) {
+  const st = g.game_state || g.status;
+  if (!st || st === "Preview") return "";
+  if (g.away_score === null || g.away_score === undefined || g.home_score === null || g.home_score === undefined) {
+    return "";
+  }
+  const scoreTxt = `${g.away_abbr} ${g.away_score} – ${g.home_abbr} ${g.home_score}`;
+  if (st === "Live") {
+    return `<span class="matchup-sub mono" style="color:var(--accent);font-weight:600;">LIVE (${g.status_detail || "In Progress"}): ${scoreTxt}</span>`;
+  }
+  return `<span class="matchup-sub mono" style="font-weight:600;">${g.status_detail || "Final"}: ${scoreTxt}</span>`;
+}
+
+function formatResultBadge(g) {
+  if (!g.pick_result) return "";
+  if (g.pick_result === "W") {
+    return ` <span class="edge-badge edge-strong mono" style="font-size:0.72rem;padding:0.12rem 0.42rem;margin-left:0.3rem;">W</span>`;
+  }
+  if (g.pick_result === "L") {
+    return ` <span class="edge-badge mono" style="background:var(--rose-soft);color:var(--rose);font-size:0.72rem;padding:0.12rem 0.42rem;margin-left:0.3rem;">L</span>`;
+  }
+  return ` <span class="edge-badge edge-mild mono" style="font-size:0.72rem;padding:0.12rem 0.42rem;margin-left:0.3rem;">P</span>`;
+}
+
+function renderTable() {
+  const rows = getFilteredGames();
+  if (!rows.length) {
+    els.tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No games match the current filters.</td></tr>`;
+    return;
+  }
+  els.tbody.innerHTML = rows
+    .map((g) => {
+      const hasOdds = g.spread !== null && g.spread !== undefined;
+      const absEdge = hasOdds ? Math.abs(Number(g.difference)) : 0;
+      const edgeClass = hasOdds && absEdge >= 2.0 ? "edge-strong" : "edge-mild";
+      const lean = getModelLean(g);
+      const isOff = g.lineup_status === "OFF";
+      const poBadge = Number(g.is_playoffs) === 1 ? ` <span class="site-badge neutral">Playoffs</span>` : "";
+      return `
+        <tr>
+          <td>
+            <div class="matchup-cell">
+              <span class="matchup-teams">${g.away_name} @ ${g.home_name}${poBadge}</span>
+              <span class="matchup-sub">${g.date || ""}${g.tip_pt ? ` · ${g.tip_pt}` : ""}</span>
+              ${formatScoreLine(g)}
+              ${formatInjuryLine(g)}
+            </div>
+          </td>
+          <td><span class="site-badge ${isOff ? "" : "neutral"}">${isOff ? "OFF" : "PROJ"}</span></td>
+          <td class="mono">${fmtSpread(g.spread)}</td>
+          <td class="mono">${fmtSigned(g.prediction)}</td>
+          <td>${hasOdds ? `<span class="edge-badge mono ${edgeClass}">${fmtSigned(g.difference)}</span>` : `<span class="muted mono">—</span>`}</td>
+          <td><span class="lean-text ${lean.cls}">${lean.text}</span>${formatResultBadge(g)}</td>
+        </tr>`;
+    })
+    .join("");
+}
+
+function updateSortHeaders() {
+  els.headers.forEach((th) => {
+    th.classList.remove("sorted-asc", "sorted-desc");
+    if (th.dataset.sort === state.sortKey) th.classList.add(state.sortDir === "asc" ? "sorted-asc" : "sorted-desc");
+  });
+}
+
+async function loadPredictions(file = "latest.json") {
+  try {
+    const resp = await fetch(`${DATA_BASE}/${file}?t=${Date.now()}`);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const payload = await resp.json();
+    state.payload = payload;
+    state.games = payload.games || [];
+    updateSummary(payload);
+    updateSortHeaders();
+    renderTable();
+  } catch (err) {
+    els.tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Unable to load predictions (${err.message}).</td></tr>`;
+  }
+}
+
+els.searchInput.addEventListener("input", (e) => { state.search = e.target.value; renderTable(); });
+els.pillBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    els.pillBtns.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.filter = btn.dataset.filter;
+    renderTable();
+  });
+});
+els.edgeSlider.addEventListener("input", (e) => {
+  state.minEdge = Number(e.target.value);
+  els.edgeSliderVal.textContent = `${state.minEdge.toFixed(1)} pts`;
+  renderTable();
+});
+els.headers.forEach((th) => {
+  th.addEventListener("click", () => {
+    const key = th.dataset.sort;
+    if (state.sortKey === key) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+    else { state.sortKey = key; state.sortDir = key === "away_name" ? "asc" : "desc"; }
+    updateSortHeaders();
+    renderTable();
+  });
+});
+loadPredictions("latest.json");

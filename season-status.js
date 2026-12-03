@@ -1,6 +1,7 @@
 (function () {
   const SPORTS = {
     cbb: { name: "NCAA Men's Basketball", months: [11, 12, 1, 2, 3, 4], returns: "November", schedule: "Daily · 7:13 AM PT" },
+    nba: { name: "NBA Pro Basketball", months: [10, 11, 12, 1, 2, 3, 4, 5, 6], returns: "October", schedule: "Daily · Pregame & Pre-Tip" },
     cfb: { name: "NCAA FBS College Football", months: [8, 9, 10, 11, 12, 1], returns: "August", schedule: "Daily · 7:17 AM PT" },
     nfl: { name: "NFL Pro Football", months: [9, 10, 11, 12, 1, 2], returns: "September", schedule: "Daily · 7:21 AM PT" },
     mlb: { name: "MLB Baseball", months: [3, 4, 5, 6, 7, 8, 9, 10], returns: "March", schedule: "Every 30m · 7 AM–7:30 PM PT" },

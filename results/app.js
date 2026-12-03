@@ -31,9 +31,10 @@ function renderRecord(rec) {
   const t = rec.totals || {};
   const pending = rec.pending || {};
 
-  // 1. Spread models (CBB, CFB, NFL)
+  // 1. Spread models (CBB, NBA, CFB, NFL)
   const spreadRows = [
     { key: "cbb", label: "CBB", href: "../cbb/" },
+    { key: "nba", label: "NBA", href: "../nba/" },
     { key: "cfb", label: "CFB", href: "../cfb/" },
     { key: "nfl", label: "NFL", href: "../nfl/" },
   ];

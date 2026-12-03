@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily NBA Spread Predictions | Cameron Bartok</title>
+  <meta
+    name="description"
+    content="Daily NBA hybrid player + team Four Factors spread predictions powered by an 8-season EM-BMA ensemble (LASSO, Random Forest, XGBoost, SVR)."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <nav class="top-nav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="brand" href="../">
+        <span>Cameron Bartok</span>
+        <span class="brand-sub">Data Science &amp; Sports Models</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-tab" href="../">About</a>
+        <a class="nav-tab" href="../cbb/">CBB</a>
+        <a class="nav-tab active" href="./" aria-current="page">NBA</a>
+        <a class="nav-tab" href="../cfb/">CFB</a>
+        <a class="nav-tab" href="../nfl/">NFL</a>
+        <a class="nav-tab" href="../mlb/">MLB</a>
+        <a class="nav-tab" href="../golf/">Golf</a>
+        <a class="nav-tab" href="../models/">Models</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell">
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">NBA Pro Basketball · Hybrid Player + Four Factors BMA Ensemble</p>
+        <h1>Daily Spread Predictions</h1>
+        <p class="subtitle">
+          Combines a 240-minute Bayesian player impact &amp; usage-redistribution layer with
+          opponent-adjusted team Four Factors, rest/B2B spots, altitude HCA, and playoff rotation
+          gating. Upgrades automatically from projected ([PROJ]) to confirmed starters ([OFF])
+          before locking at tip-off. Positive spreads favor the home team.
+        </p>
+      </div>
+
+      <div class="header-meta">
+        <p id="updated-text" class="updated-text">Loading...</p>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="Slate summary">
+      <article class="stat-card">
+        <p class="stat-label">NBA Games on Slate</p>
+        <p id="stat-total" class="stat-value mono">—</p>
+        <p id="stat-official" class="stat-sub">Projected &amp; confirmed rotations</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">Games with Vegas Line</p>
+        <p id="stat-odds" class="stat-value mono">—</p>
+        <p class="stat-sub">DraftKings / ESPN pregame spreads</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">Largest Model Edge</p>
+        <p id="stat-top-edge" class="stat-value mono">—</p>
+        <p id="stat-top-matchup" class="stat-sub">—</p>
+      </article>
+    </section>
+
+    <section class="controls-bar" aria-label="Filter and search controls">
+      <div class="search-wrap">
+        <input
+          id="team-search"
+          class="search-input"
+          type="search"
+          placeholder="Search team (e.g. Celtics, Nuggets, Lakers)..."
+          aria-label="Search by team name"
+        />
+      </div>
+
+      <div class="filter-pills" role="group" aria-label="Quick filters">
+        <button class="pill-btn active" data-filter="all" type="button">All Games</button>
+        <button class="pill-btn" data-filter="odds" type="button">Has Spread</button>
+        <button class="pill-btn" data-filter="high-edge" type="button">Edge ≥ 2.0</button>
+        <button class="pill-btn" data-filter="official" type="button">Confirmed Lineups</button>
+      </div>
+
+      <label class="slider-wrap" for="min-edge-slider">
+        <span>Min Edge:</span>
+        <input id="min-edge-slider" type="range" min="0" max="10" step="0.5" value="0" />
+        <span id="min-edge-val" class="mono">0.0 pts</span>
+      </label>
+    </section>
+
+    <section class="table-card" aria-label="Predictions table">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="away_name">Matchup</th>
+              <th>Lineup</th>
+              <th class="sortable" data-sort="spread">Vegas (+ Home)</th>
+              <th class="sortable" data-sort="prediction">Model (+ Home)</th>
+              <th class="sortable" data-sort="abs_edge">Edge (Pred - Line)</th>
+              <th>Model Lean</th>
+            </tr>
+          </thead>
+          <tbody id="predictions-body">
+            <tr>
+              <td colspan="6" class="empty-state">Loading predictions...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="models-grid" style="margin-top: 1.5rem;" aria-label="Model notes and disclaimer">
+      <article class="card">
+        <h2 class="section-title">Methodology</h2>
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-muted);">
+          8-season Expectation-Maximization Bayesian Model Averaging (EM-BMA, 2019–2026) combining
+          LASSO, Random Forest, XGBoost, and SVR over point-in-time opponent-adjusted team Four
+          Factors, 3PAr, pace, rest/B2B spots, altitude HCA, and a 240-minute Bayesian player
+          impact + usage-redistribution layer with playoff rotation tightening. Source code lives in
+          <a href="https://github.com/cbartok/sports_models" target="_blank" rel="noopener noreferrer">cbartok/sports_models</a>.
+        </p>
+      </article>
+      <article class="card">
+        <h2 class="section-title">Disclaimer</h2>
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-muted);">
+          For informational and entertainment purposes only. All numbers shown are automated
+          statistical model outputs—not betting advice, financial recommendations, or guarantees
+          of any outcome.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Ensemble: LASSO · Random Forest · XGBoost · SVR (Hybrid Player + Four Factors EM-BMA)</span>
+      <div class="footer-links">
+        <a href="../">About</a>
+        <a href="../cbb/">CBB</a>
+        <a href="./">NBA</a>
+        <a href="../cfb/">CFB</a>
+        <a href="../nfl/">NFL</a>
+        <a href="../mlb/">MLB</a>
+        <a href="../golf/">Golf</a>
+        <a href="../models/">Models</a>
+        <a href="https://github.com/cbartok/sports_models" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../season-status.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
