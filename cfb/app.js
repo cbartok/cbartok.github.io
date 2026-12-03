@@ -157,6 +157,7 @@ function renderTable() {
               <span class="matchup-teams">${g.away_name} ${isNeutral ? "vs." : "@"} ${g.home_name}</span>
               <span class="matchup-sub">${g.date || ""}</span>
               ${formatScoreLine(g)}
+              ${g.qb_out_note ? `<span class="matchup-sub" style="color:#b45309;font-weight:600;">⚠ ${g.qb_out_note} (applied)</span>` : ""}
               ${formatInjuryLine(g)}
             </div>
           </td>
