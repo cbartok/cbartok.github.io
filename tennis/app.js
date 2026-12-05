@@ -16,6 +16,8 @@ const els = {
   updatedText: document.getElementById("updated-text"),
   statTotal: document.getElementById("stat-total"),
   statTours: document.getElementById("stat-tours"),
+  statTourneys: document.getElementById("stat-tourneys"),
+  statSurfaces: document.getElementById("stat-surfaces"),
   statTop: document.getElementById("stat-top"),
   statTopMatchup: document.getElementById("stat-top-matchup"),
   searchInput: document.getElementById("player-search"),
@@ -35,6 +37,11 @@ function fmtMl(val) {
   return n > 0 ? `+${n}` : `${n}`;
 }
 
+function fmtElo(val) {
+  if (val === null || val === undefined) return "—";
+  return Math.round(Number(val)).toString();
+}
+
 function escapeHtml(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -45,22 +52,12 @@ function escapeHtml(str) {
 
 function surfacePill(surf, indoor) {
   const colors = {
-    Hard: "background: rgba(59,130,246,0.14); color: #2563eb;",
-    Clay: "background: rgba(234,88,12,0.14); color: #c2410c;",
-    Grass: "background: rgba(22,163,74,0.14); color: #15803d;",
+    Hard: "background: rgba(59,130,246,0.12); color: #2563eb;",
+    Clay: "background: rgba(234,88,12,0.12); color: #c2410c;",
+    Grass: "background: rgba(22,163,74,0.12); color: #15803d;",
   };
-  const label = surf === "Hard" && indoor ? "Hard (I)" : surf;
-  return `<span style="display:inline-block;padding:0.1rem 0.45rem;border-radius:999px;font-size:0.72rem;font-weight:600;${colors[surf] || ""}">${escapeHtml(label)}</span>`;
-}
-
-function renderFlags(flags) {
-  if (!flags || !flags.length) return "";
-  return flags
-    .map(
-      (f) =>
-        `<span style="display:inline-block;margin-left:0.35rem;padding:0.05rem 0.35rem;border-radius:4px;font-size:0.7rem;background:rgba(220,38,38,0.12);color:#b91c1c;">${escapeHtml(f)}</span>`
-    )
-    .join("");
+  const label = surf === "Hard" && indoor ? "Indoor Hard" : surf;
+  return `<span style="display:inline-block;padding:0.08rem 0.42rem;border-radius:999px;font-size:0.7rem;font-weight:600;${colors[surf] || ""}">${escapeHtml(label)}</span>`;
 }
 
 function updateSummary(payload) {
@@ -73,9 +70,15 @@ function updateSummary(payload) {
   const matches = payload.matches || [];
   const counts = payload.counts || {};
   els.slateText.textContent = payload.slate_date ? `Slate: ${payload.slate_date}` : "";
-  els.updatedText.textContent = payload.updated_at ? `Updated ${payload.updated_at}` : "";
+  const updated = payload.scores_updated_at || payload.updated_at;
+  els.updatedText.textContent = updated ? `Updated ${updated}` : "";
   els.statTotal.textContent = matches.length;
   els.statTours.textContent = `ATP ${counts.atp ?? 0} · WTA ${counts.wta ?? 0}`;
+
+  const tourneys = [...new Set(matches.map((m) => m.tournament).filter(Boolean))];
+  const surfaces = [...new Set(matches.map((m) => m.surface).filter(Boolean))];
+  els.statTourneys.textContent = tourneys.length;
+  els.statSurfaces.textContent = surfaces.length ? surfaces.join(" · ") : "—";
 
   const withEv = matches.filter((m) => m.best_ev !== null && m.best_ev !== undefined && m.best_ev > 0);
   if (withEv.length) {
@@ -99,7 +102,6 @@ function renderTable() {
     if (state.filter === "atp" && m.tour !== "ATP") return false;
     if (state.filter === "wta" && m.tour !== "WTA") return false;
     if (state.filter === "preview" && m.status !== "Preview") return false;
-    if (state.filter === "ev" && !(m.best_ev !== null && m.best_ev >= 0.025)) return false;
     if (q) {
       const hay = `${m.player_a} ${m.player_b} ${m.tournament} ${m.surface} ${m.tour}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -114,7 +116,7 @@ function renderTable() {
   });
 
   if (!rows.length) {
-    els.tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No matches match the current filter.</td></tr>`;
+    els.tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No matches found for the current filter.</td></tr>`;
     return;
   }
 
@@ -122,17 +124,20 @@ function renderTable() {
     .map((m) => {
       const aBold = m.fav_side === "A" ? "font-weight:600;" : "";
       const bBold = m.fav_side === "B" ? "font-weight:600;" : "";
+      const rankA = m.rank_a ? ` <span style="color:var(--text-muted);font-size:0.78rem;">(#${m.rank_a})</span>` : "";
+      const rankB = m.rank_b ? ` <span style="color:var(--text-muted);font-size:0.78rem;">(#${m.rank_b})</span>` : "";
+
       const mktCell =
         m.ml_a !== null && m.ml_a !== undefined
           ? `<div class="mono" style="font-size:0.85rem;">${fmtMl(m.ml_a)} / ${fmtMl(m.ml_b)}</div>` +
             (m.best_ev > 0
-              ? `<div class="mono" style="font-size:0.78rem;color:#15803d;font-weight:600;">${escapeHtml(m.best_bet_player)}: +${(m.best_ev * 100).toFixed(1)}% EV (¼K ${(m.best_kelly * 100).toFixed(1)}%)</div>`
-              : `<div style="font-size:0.76rem;color:var(--text-muted);">No +EV edge</div>`)
-          : `<div style="font-size:0.8rem;color:var(--text-muted);">Fair odds only</div>`;
+              ? `<div class="mono" style="font-size:0.78rem;color:#15803d;font-weight:600;">${escapeHtml(m.best_bet_player)} +${(m.best_ev * 100).toFixed(1)}% EV</div>`
+              : `<div style="font-size:0.76rem;color:var(--text-muted);">No edge</div>`)
+          : `<span style="color:var(--text-muted);">—</span>`;
 
       const statusMeta = m.score
-        ? `<div class="mono" style="font-size:0.82rem;font-weight:600;">${escapeHtml(m.score)}</div><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(m.status_detail || m.status)}</div>`
-        : `<div style="font-size:0.82rem;font-weight:500;">${escapeHtml(m.status)}</div><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(m.match_date)} · Bo${m.best_of}</div>`;
+        ? `<div class="mono" style="font-size:0.84rem;font-weight:600;">${escapeHtml(m.score)}</div><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(m.status_detail || m.status)}</div>`
+        : `<div style="font-size:0.84rem;font-weight:500;">${escapeHtml(m.status === "Preview" ? "Scheduled" : m.status)}</div><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(m.match_date)}${m.best_of === 5 ? " · Best of 5" : ""}</div>`;
 
       return `
         <tr>
@@ -140,19 +145,15 @@ function renderTable() {
             <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.2rem;">
               <strong>${escapeHtml(m.tour)}</strong> · ${escapeHtml(m.tournament)} · ${escapeHtml(m.round)} ${surfacePill(m.surface, m.indoor)}
             </div>
-            <div style="${aBold}">${escapeHtml(m.player_a)} ${m.rank_a ? `<span style="color:var(--text-muted);font-size:0.78rem;">(#${m.rank_a})</span>` : ""}${renderFlags(m.flags_a)}</div>
-            <div style="${bBold}">${escapeHtml(m.player_b)} ${m.rank_b ? `<span style="color:var(--text-muted);font-size:0.78rem;">(#${m.rank_b})</span>` : ""}${renderFlags(m.flags_b)}</div>
+            <div style="${aBold}">${escapeHtml(m.player_a)}${rankA}</div>
+            <div style="${bBold}">${escapeHtml(m.player_b)}${rankB}</div>
           </td>
           <td>${statusMeta}</td>
-          <td class="mono" style="font-size:0.85rem;">
-            <div>${m.surf_elo_a ?? "—"}</div>
-            <div>${m.surf_elo_b ?? "—"}</div>
+          <td class="mono" style="font-size:0.86rem;">
+            <div style="${aBold}">${fmtElo(m.surf_elo_a)}</div>
+            <div style="${bBold}">${fmtElo(m.surf_elo_b)}</div>
           </td>
-          <td class="mono" style="font-size:0.85rem;">
-            <div>${fmtPct(m.markov_prob_a)} <span style="color:var(--text-muted);font-size:0.75rem;">(${m.spw_proj_a}%)</span></div>
-            <div>${fmtPct(1 - (m.markov_prob_a ?? 0.5))} <span style="color:var(--text-muted);font-size:0.75rem;">(${m.spw_proj_b}%)</span></div>
-          </td>
-          <td class="mono" style="font-size:0.85rem;">
+          <td class="mono" style="font-size:0.86rem;">
             <div style="${aBold}">${fmtPct(m.win_prob_a)} (${fmtMl(m.fair_ml_a)})</div>
             <div style="${bBold}">${fmtPct(m.win_prob_b)} (${fmtMl(m.fair_ml_b)})</div>
           </td>
@@ -173,7 +174,7 @@ async function init() {
     renderTable();
   } catch (err) {
     els.updatedText.textContent = "Unable to load latest slate";
-    els.tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Could not load tennis predictions (${escapeHtml(err.message)}).</td></tr>`;
+    els.tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Could not load tennis predictions (${escapeHtml(err.message)}).</td></tr>`;
   }
 }
 

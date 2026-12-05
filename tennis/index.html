@@ -6,7 +6,7 @@
   <title>Daily Tennis (ATP &amp; WTA) Predictions | Cameron Bartok</title>
   <meta
     name="description"
-    content="Daily ATP and WTA singles win probabilities, fair moneylines, Surface Elo, and Barnett-Clarke Markov projections."
+    content="Daily ATP and WTA singles win probabilities, fair moneylines, and surface ratings."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -41,12 +41,12 @@
   <main class="page-shell">
     <header class="site-header">
       <div>
-        <p class="eyebrow">ATP &amp; WTA Tennis · Surface Elo + Barnett–Clarke Markov EM-BMA</p>
+        <p class="eyebrow">ATP &amp; WTA Tennis</p>
         <h1>Daily Match Probabilities &amp; Fair Odds</h1>
         <p class="subtitle">
-          Updated daily at 7:25 AM PT (Jan–Nov). Combines 11-season Main Tour + Challenger/Qualifying
-          Bridge Elo, Game-Share MOV Elo, Glicko-style inactivity uncertainty, dual-half-life
-          opponent- &amp; court-speed-adjusted serve/return Markov chains, and serve-yips detection.
+          Updated daily at 7:25 AM PT with hourly live score updates. Projects singles match win
+          probabilities and fair moneylines using surface-specific ratings, serve and return
+          matchups, recent form, and Best-of-3 vs. Best-of-5 scoring.
         </p>
       </div>
 
@@ -58,17 +58,17 @@
 
     <section class="summary-grid" aria-label="Slate summary">
       <article class="stat-card">
-        <p class="stat-label">Singles Matches on Slate</p>
+        <p class="stat-label">Singles Matches</p>
         <p id="stat-total" class="stat-value mono">—</p>
-        <p id="stat-tours" class="stat-sub">ATP vs. WTA breakdown</p>
+        <p id="stat-tours" class="stat-sub">ATP vs. WTA</p>
       </article>
       <article class="stat-card">
-        <p class="stat-label">OOS Model Benchmarks</p>
-        <p id="stat-bench" class="stat-value mono">0.594 / 0.592</p>
-        <p class="stat-sub">2023–2025 LogLoss (ATP / WTA)</p>
+        <p class="stat-label">Active Tournaments</p>
+        <p id="stat-tourneys" class="stat-value mono">—</p>
+        <p id="stat-surfaces" class="stat-sub">Surfaces in play</p>
       </article>
       <article class="stat-card">
-        <p class="stat-label">Strongest Favorite / Top Edge</p>
+        <p class="stat-label">Strongest Favorite</p>
         <p id="stat-top" class="stat-value mono">—</p>
         <p id="stat-top-matchup" class="stat-sub">—</p>
       </article>
@@ -80,7 +80,7 @@
           id="player-search"
           class="search-input"
           type="search"
-          placeholder="Search player or tournament (e.g. Alcaraz, Sabalenka, Wimbledon)..."
+          placeholder="Search player or tournament..."
           aria-label="Search by player or tournament"
         />
       </div>
@@ -90,7 +90,6 @@
         <button class="pill-btn" data-filter="atp" type="button">ATP</button>
         <button class="pill-btn" data-filter="wta" type="button">WTA</button>
         <button class="pill-btn" data-filter="preview" type="button">Upcoming</button>
-        <button class="pill-btn" data-filter="ev" type="button">+EV Only</button>
       </div>
     </section>
 
@@ -99,17 +98,16 @@
         <table>
           <thead>
             <tr>
-              <th>Tournament &amp; Matchup</th>
+              <th>Matchup</th>
               <th>Status</th>
-              <th>Surface Elo</th>
-              <th>Markov % (SPW)</th>
-              <th class="sortable" data-sort="fav_prob">Model % / Fair ML</th>
+              <th>Surface Rating</th>
+              <th class="sortable" data-sort="fav_prob">Win Prob / Fair Odds</th>
               <th class="sortable" data-sort="best_ev">Market / Edge</th>
             </tr>
           </thead>
           <tbody id="predictions-body">
             <tr>
-              <td colspan="6" class="empty-state">Loading Tennis predictions...</td>
+              <td colspan="5" class="empty-state">Loading Tennis predictions...</td>
             </tr>
           </tbody>
         </table>
@@ -118,14 +116,12 @@
 
     <section class="models-grid" style="margin-top: 1.5rem;" aria-label="Model notes and disclaimer">
       <article class="card">
-        <h2 class="section-title">Methodology</h2>
+        <h2 class="section-title">How It Works</h2>
         <p style="margin: 0; font-size: 0.92rem; color: var(--text-muted);">
-          Trained on 2015–present ATP (<code>TML-Database</code> + Challenger/Qualies) and WTA
-          (<code>tennis-sackmann-archive</code> + Qualies/125K/ITF) matches. Point-level opponent-
-          and court-speed-adjusted serve/return skill feeds an exact Barnett–Clarke hierarchical
-          Markov chain (automatically scaling Best-of-3 vs. Best-of-5), stacked via EM-BMA
-          (Logistic Regression + HistGBDT + Regularized MLP) with Surface/Indoor Elo, Game-Share
-          MOV Elo, Glicko RD, fatigue, rust, and serve-yips flags.
+          Separate models for the men's (ATP) and women's (WTA) tours trained on over a decade of
+          main-tour, qualifying, and Challenger matches. Each prediction blends surface-specific
+          player ratings, margin of victory, opponent-adjusted serve and return performance, and
+          recent workload to project fair win probabilities and moneylines.
         </p>
       </article>
       <article class="card">
