@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Tennis (ATP &amp; WTA) Predictions | Cameron Bartok</title>
+  <meta
+    name="description"
+    content="Daily ATP and WTA singles win probabilities, fair moneylines, Surface Elo, and Barnett-Clarke Markov projections."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <nav class="top-nav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="brand" href="../">
+        <span>Cameron Bartok</span>
+        <span class="brand-sub">Data Science &amp; Sports Models</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-tab" href="../">About</a>
+        <a class="nav-tab" href="../cbb/">CBB</a>
+        <a class="nav-tab" href="../nba/">NBA</a>
+        <a class="nav-tab" href="../cfb/">CFB</a>
+        <a class="nav-tab" href="../nfl/">NFL</a>
+        <a class="nav-tab" href="../mlb/">MLB</a>
+        <a class="nav-tab" href="../golf/">Golf</a>
+        <a class="nav-tab active" href="./" aria-current="page">Tennis</a>
+        <a class="nav-tab" href="../results/">Model Results</a>
+        <a class="nav-tab" href="../models/">Models</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell">
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">ATP &amp; WTA Tennis · Surface Elo + Barnett–Clarke Markov EM-BMA</p>
+        <h1>Daily Match Probabilities &amp; Fair Odds</h1>
+        <p class="subtitle">
+          Updated daily at 7:25 AM PT (Jan–Nov). Combines 11-season Main Tour + Challenger/Qualifying
+          Bridge Elo, Game-Share MOV Elo, Glicko-style inactivity uncertainty, dual-half-life
+          opponent- &amp; court-speed-adjusted serve/return Markov chains, and serve-yips detection.
+        </p>
+      </div>
+
+      <div class="header-meta">
+        <p id="slate-text" class="updated-text" style="font-weight: 600;"></p>
+        <p id="updated-text" class="updated-text">Loading...</p>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="Slate summary">
+      <article class="stat-card">
+        <p class="stat-label">Singles Matches on Slate</p>
+        <p id="stat-total" class="stat-value mono">—</p>
+        <p id="stat-tours" class="stat-sub">ATP vs. WTA breakdown</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">OOS Model Benchmarks</p>
+        <p id="stat-bench" class="stat-value mono">0.594 / 0.592</p>
+        <p class="stat-sub">2023–2025 LogLoss (ATP / WTA)</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">Strongest Favorite / Top Edge</p>
+        <p id="stat-top" class="stat-value mono">—</p>
+        <p id="stat-top-matchup" class="stat-sub">—</p>
+      </article>
+    </section>
+
+    <section class="controls-bar" aria-label="Filter and search controls">
+      <div class="search-wrap">
+        <input
+          id="player-search"
+          class="search-input"
+          type="search"
+          placeholder="Search player or tournament (e.g. Alcaraz, Sabalenka, Wimbledon)..."
+          aria-label="Search by player or tournament"
+        />
+      </div>
+
+      <div class="filter-pills" role="group" aria-label="Quick filters">
+        <button class="pill-btn active" data-filter="all" type="button">All Matches</button>
+        <button class="pill-btn" data-filter="atp" type="button">ATP</button>
+        <button class="pill-btn" data-filter="wta" type="button">WTA</button>
+        <button class="pill-btn" data-filter="preview" type="button">Upcoming</button>
+        <button class="pill-btn" data-filter="ev" type="button">+EV Only</button>
+      </div>
+    </section>
+
+    <section class="table-card" aria-label="Tennis predictions table">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Tournament &amp; Matchup</th>
+              <th>Status</th>
+              <th>Surface Elo</th>
+              <th>Markov % (SPW)</th>
+              <th class="sortable" data-sort="fav_prob">Model % / Fair ML</th>
+              <th class="sortable" data-sort="best_ev">Market / Edge</th>
+            </tr>
+          </thead>
+          <tbody id="predictions-body">
+            <tr>
+              <td colspan="6" class="empty-state">Loading Tennis predictions...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="models-grid" style="margin-top: 1.5rem;" aria-label="Model notes and disclaimer">
+      <article class="card">
+        <h2 class="section-title">Methodology</h2>
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-muted);">
+          Trained on 2015–present ATP (<code>TML-Database</code> + Challenger/Qualies) and WTA
+          (<code>tennis-sackmann-archive</code> + Qualies/125K/ITF) matches. Point-level opponent-
+          and court-speed-adjusted serve/return skill feeds an exact Barnett–Clarke hierarchical
+          Markov chain (automatically scaling Best-of-3 vs. Best-of-5), stacked via EM-BMA
+          (Logistic Regression + HistGBDT + Regularized MLP) with Surface/Indoor Elo, Game-Share
+          MOV Elo, Glicko RD, fatigue, rust, and serve-yips flags.
+        </p>
+      </article>
+      <article class="card">
+        <h2 class="section-title">Disclaimer</h2>
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-muted);">
+          All probabilities and fair odds are automated statistical model outputs for informational
+          and research purposes only—not betting advice or guarantees of future outcomes.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <script src="../season-status.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

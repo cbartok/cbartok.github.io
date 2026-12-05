@@ -6,6 +6,7 @@
     nfl: { name: "NFL Pro Football", months: [9, 10, 11, 12, 1, 2], returns: "September", schedule: "Daily · 7:21 AM PT" },
     mlb: { name: "MLB Baseball", months: [3, 4, 5, 6, 7, 8, 9, 10], returns: "March", schedule: "Every 30m · 7 AM–7:30 PM PT" },
     golf: { name: "PGA Tour Golf", months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], returns: "January", schedule: "Mon–Thu 1 AM PT & Sun Final" },
+    tennis: { name: "ATP & WTA Tennis", months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], returns: "January", schedule: "Daily · 7:25 AM PT" },
   };
 
   function isInSeason(sportKey) {
