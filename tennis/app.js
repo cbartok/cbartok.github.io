@@ -117,7 +117,7 @@ function renderTable() {
   });
 
   if (!rows.length) {
-    els.tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No matches found for the current filter.</td></tr>`;
+    els.tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No matches found for the current filter.</td></tr>`;
     return;
   }
 
@@ -128,13 +128,23 @@ function renderTable() {
       const rankA = m.rank_a ? ` <span style="color:var(--text-muted);font-size:0.78rem;">(#${m.rank_a})</span>` : "";
       const rankB = m.rank_b ? ` <span style="color:var(--text-muted);font-size:0.78rem;">(#${m.rank_b})</span>` : "";
 
-      const mktCell =
-        m.ml_a !== null && m.ml_a !== undefined
-          ? `<div class="mono" style="font-size:0.86rem;"><div>${fmtMl(m.ml_a)}</div><div>${fmtMl(m.ml_b)}</div></div>` +
-            (m.best_ev > 0
-              ? `<div class="mono" style="font-size:0.76rem;color:#15803d;font-weight:600;margin-top:0.15rem;">+${(m.best_ev * 100).toFixed(1)}% EV · ¼K ${(m.best_kelly * 100).toFixed(1)}%</div>`
-              : ``)
-          : `<span style="color:var(--text-muted);">—</span>`;
+      const hasOdds = m.ml_a !== null && m.ml_a !== undefined;
+      const mlCell = hasOdds
+        ? `<div class="mono" style="font-size:0.86rem;"><div>${fmtMl(m.ml_a)}</div><div>${fmtMl(m.ml_b)}</div></div>`
+        : `<span style="color:var(--text-muted);">—</span>`;
+
+      let pickCell = `<span style="color:var(--text-muted);">—</span>`;
+      if (hasOdds) {
+        if (m.best_ev !== null && m.best_ev !== undefined && m.best_ev > 0 && m.best_bet_player) {
+          const pickMl = m.best_bet_side === "A" ? m.ml_a : m.ml_b;
+          pickCell = `
+            <div style="font-weight:600;color:#15803d;font-size:0.86rem;">${escapeHtml(m.best_bet_player)} <span class="mono">(${fmtMl(pickMl)})</span></div>
+            <div class="mono" style="font-size:0.76rem;color:#15803d;">+${(m.best_ev * 100).toFixed(1)}% EV · ¼K ${(m.best_kelly * 100).toFixed(1)}%</div>
+          `;
+        } else {
+          pickCell = `<span style="font-size:0.8rem;color:var(--text-muted);">No +EV edge</span>`;
+        }
+      }
 
       const statusMeta = m.score
         ? `<div class="mono" style="font-size:0.84rem;font-weight:600;">${escapeHtml(m.score)}</div><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(m.status_detail || m.status)}</div>`
@@ -158,7 +168,8 @@ function renderTable() {
             <div style="${aBold}">${fmtPct(m.win_prob_a)} (${fmtMl(m.fair_ml_a)})</div>
             <div style="${bBold}">${fmtPct(m.win_prob_b)} (${fmtMl(m.fair_ml_b)})</div>
           </td>
-          <td>${mktCell}</td>
+          <td>${mlCell}</td>
+          <td>${pickCell}</td>
         </tr>
       `;
     })
@@ -175,7 +186,7 @@ async function init() {
     renderTable();
   } catch (err) {
     els.updatedText.textContent = "Unable to load latest slate";
-    els.tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Could not load tennis predictions (${escapeHtml(err.message)}).</td></tr>`;
+    els.tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Could not load tennis predictions (${escapeHtml(err.message)}).</td></tr>`;
   }
 }
 
