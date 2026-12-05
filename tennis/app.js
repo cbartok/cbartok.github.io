@@ -128,6 +128,10 @@ function renderTable() {
       const rankA = m.rank_a ? ` <span style="color:var(--text-muted);font-size:0.78rem;">(#${m.rank_a})</span>` : "";
       const rankB = m.rank_b ? ` <span style="color:var(--text-muted);font-size:0.78rem;">(#${m.rank_b})</span>` : "";
 
+      const isFinal = m.status === "Final" && (m.winner_side === "A" || m.winner_side === "B");
+      const winCheckA = isFinal && m.winner_side === "A" ? ` <span style="color:#15803d;font-weight:700;" title="Winner">✓</span>` : "";
+      const winCheckB = isFinal && m.winner_side === "B" ? ` <span style="color:#15803d;font-weight:700;" title="Winner">✓</span>` : "";
+
       const hasOdds = m.ml_a !== null && m.ml_a !== undefined;
       const mlCell = hasOdds
         ? `<div class="mono" style="font-size:0.86rem;"><div>${fmtMl(m.ml_a)}</div><div>${fmtMl(m.ml_b)}</div></div>`
@@ -137,9 +141,17 @@ function renderTable() {
       if (hasOdds) {
         if (m.best_ev !== null && m.best_ev !== undefined && m.best_ev > 0 && m.best_bet_player) {
           const pickMl = m.best_bet_side === "A" ? m.ml_a : m.ml_b;
+          let resBadge = "";
+          if (isFinal) {
+            const won = m.best_bet_side === m.winner_side;
+            resBadge = won
+              ? ` <span style="display:inline-block;padding:0.05rem 0.35rem;border-radius:4px;font-size:0.7rem;font-weight:700;background:rgba(22,163,74,0.15);color:#15803d;">W</span>`
+              : ` <span style="display:inline-block;padding:0.05rem 0.35rem;border-radius:4px;font-size:0.7rem;font-weight:700;background:rgba(220,38,38,0.14);color:#b91c1c;">L</span>`;
+          }
+          const pickColor = isFinal && m.best_bet_side !== m.winner_side ? "#b91c1c" : "#15803d";
           pickCell = `
-            <div style="font-weight:600;color:#15803d;font-size:0.86rem;">${escapeHtml(m.best_bet_player)} <span class="mono">(${fmtMl(pickMl)})</span></div>
-            <div class="mono" style="font-size:0.76rem;color:#15803d;">+${(m.best_ev * 100).toFixed(1)}% EV</div>
+            <div style="font-weight:600;color:${pickColor};font-size:0.86rem;">${escapeHtml(m.best_bet_player)} <span class="mono">(${fmtMl(pickMl)})</span>${resBadge}</div>
+            <div class="mono" style="font-size:0.76rem;color:${pickColor};">+${(m.best_ev * 100).toFixed(1)}% EV</div>
           `;
         } else {
           pickCell = `<span style="font-size:0.8rem;color:var(--text-muted);">No +EV edge</span>`;
@@ -156,8 +168,8 @@ function renderTable() {
             <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.2rem;">
               <strong>${escapeHtml(m.tour)}</strong> · ${escapeHtml(m.tournament)} · ${escapeHtml(m.round)} ${surfacePill(m.surface, m.indoor)}
             </div>
-            <div style="${aBold}">${escapeHtml(m.player_a)}${rankA}</div>
-            <div style="${bBold}">${escapeHtml(m.player_b)}${rankB}</div>
+            <div style="${aBold}">${escapeHtml(m.player_a)}${rankA}${winCheckA}</div>
+            <div style="${bBold}">${escapeHtml(m.player_b)}${rankB}${winCheckB}</div>
           </td>
           <td>${statusMeta}</td>
           <td class="mono" style="font-size:0.86rem;">
