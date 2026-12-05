@@ -139,7 +139,7 @@ function renderTable() {
           const pickMl = m.best_bet_side === "A" ? m.ml_a : m.ml_b;
           pickCell = `
             <div style="font-weight:600;color:#15803d;font-size:0.86rem;">${escapeHtml(m.best_bet_player)} <span class="mono">(${fmtMl(pickMl)})</span></div>
-            <div class="mono" style="font-size:0.76rem;color:#15803d;">+${(m.best_ev * 100).toFixed(1)}% EV · ¼K ${(m.best_kelly * 100).toFixed(1)}%</div>
+            <div class="mono" style="font-size:0.76rem;color:#15803d;">+${(m.best_ev * 100).toFixed(1)}% EV</div>
           `;
         } else {
           pickCell = `<span style="font-size:0.8rem;color:var(--text-muted);">No +EV edge</span>`;
