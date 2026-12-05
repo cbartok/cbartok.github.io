@@ -138,6 +138,41 @@ function renderRecord(rec) {
     medStr = med.toFixed(1);
   }
   els.golfMeta.textContent = `Tournaments Graded: ${evCnt} · Top-10 Winner Capture: ${t10} · Top-20 Winner Capture: ${t20} · Median Winner Rank: ${medStr}`;
+
+  // 4. ATP & WTA Tennis Moneyline (+EV Picks, Flat 1u)
+  const tennis = t.tennis || {
+    all_ev: { w: 0, l: 0, units: 0 },
+    ev_2_5: { w: 0, l: 0, units: 0 },
+    ev_5_0: { w: 0, l: 0, units: 0 },
+  };
+  const tennisPend = Object.keys(pending.tennis || {}).length;
+  function fmtTennisUnits(b) {
+    const bets = (b.w || 0) + (b.l || 0);
+    const roi = bets > 0 ? ` · ${((b.units / bets) * 100 >= 0 ? "+" : "")}${((b.units / bets) * 100).toFixed(1)}% ROI` : "";
+    return fmtUnitsBadge(b.units, roi);
+  }
+  const tennisBody = document.getElementById("tennis-body");
+  if (tennisBody) {
+    tennisBody.innerHTML = `
+      <tr>
+        <td><span class="matchup-teams">All +EV Picks (&gt; 0%)</span></td>
+        <td class="mono">${fmtWlPct(tennis.all_ev)}</td>
+        <td>${fmtTennisUnits(tennis.all_ev)}</td>
+        <td class="mono muted">${tennisPend}</td>
+      </tr>
+      <tr>
+        <td><span class="matchup-teams">+EV ≥ 2.5% Picks</span></td>
+        <td class="mono">${fmtWlPct(tennis.ev_2_5)}</td>
+        <td>${fmtTennisUnits(tennis.ev_2_5)}</td>
+        <td class="mono muted">—</td>
+      </tr>
+      <tr>
+        <td><span class="matchup-teams">+EV ≥ 5.0% Picks</span></td>
+        <td class="mono">${fmtWlPct(tennis.ev_5_0)}</td>
+        <td>${fmtTennisUnits(tennis.ev_5_0)}</td>
+        <td class="mono muted">—</td>
+      </tr>`;
+  }
 }
 
 async function loadRecord() {
@@ -151,6 +186,8 @@ async function loadRecord() {
     els.spreadBody.innerHTML = `<tr><td colspan="6" class="empty-state">${msg}</td></tr>`;
     els.mlbBody.innerHTML = `<tr><td colspan="4" class="empty-state">${msg}</td></tr>`;
     els.golfBody.innerHTML = `<tr><td colspan="4" class="empty-state">${msg}</td></tr>`;
+    const tennisBody = document.getElementById("tennis-body");
+    if (tennisBody) tennisBody.innerHTML = `<tr><td colspan="4" class="empty-state">${msg}</td></tr>`;
   }
 }
 
