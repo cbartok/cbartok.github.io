@@ -102,7 +102,7 @@ function renderTable() {
     if (state.filter === "atp" && m.tour !== "ATP") return false;
     if (state.filter === "wta" && m.tour !== "WTA") return false;
     if (state.filter === "preview" && m.status !== "Preview") return false;
-    if (state.filter === "ev" && !(m.best_ev !== null && m.best_ev >= 0.02)) return false;
+    if (state.filter === "odds" && (m.ml_a === null || m.ml_a === undefined)) return false;
     if (q) {
       const hay = `${m.player_a} ${m.player_b} ${m.tournament} ${m.surface} ${m.tour}`.toLowerCase();
       if (!hay.includes(q)) return false;
