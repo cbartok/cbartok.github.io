@@ -111,17 +111,27 @@ function getFilteredGames() {
 function formatInjuryLine(g) {
   const away = Array.isArray(g.away_injuries) ? g.away_injuries : [];
   const home = Array.isArray(g.home_injuries) ? g.home_injuries : [];
-  const aDelta = Number(g.away_off_delta || 0) + Number(g.away_def_delta || 0);
-  const hDelta = Number(g.home_off_delta || 0) + Number(g.home_def_delta || 0);
-  const deltaTxt = `Avail Δ: ${g.away_abbr} ${aDelta >= 0 ? "+" : ""}${aDelta.toFixed(1)} · ${g.home_abbr} ${hDelta >= 0 ? "+" : ""}${hDelta.toFixed(1)}`;
+  const hasPureInj = g.away_inj_delta !== undefined && g.home_inj_delta !== undefined;
+  const aDelta = hasPureInj
+    ? Number(g.away_inj_delta || 0)
+    : Number(g.away_off_delta || 0) + Number(g.away_def_delta || 0);
+  const hDelta = hasPureInj
+    ? Number(g.home_inj_delta || 0)
+    : Number(g.home_off_delta || 0) + Number(g.home_def_delta || 0);
+  const fmtD = (v) => (Math.abs(v) < 0.05 ? "0.0" : `${v > 0 ? "+" : ""}${v.toFixed(1)}`);
+  const label = hasPureInj ? "Inj Δ" : "Avail Δ";
+  const tip = hasPureInj
+    ? "Projected net impact of listed injuries vs. a full-strength roster"
+    : "Projected lineup availability delta vs. season average";
+  const deltaTxt = `${label}: ${g.away_abbr} ${fmtD(aDelta)} · ${g.home_abbr} ${fmtD(hDelta)}`;
   const total = away.length + home.length;
   if (!total) {
-    return `<span class="matchup-sub mono">${deltaTxt}</span>`;
+    return `<span class="matchup-sub mono" title="${tip}">${deltaTxt}</span>`;
   }
   const lines = [];
   if (away.length) lines.push(`<div><strong>${g.away_abbr}:</strong> ${away.join(", ")}</div>`);
   if (home.length) lines.push(`<div><strong>${g.home_abbr}:</strong> ${home.join(", ")}</div>`);
-  return `<details class="matchup-sub" style="margin-top:0.2rem;"><summary style="cursor:pointer;color:var(--text-muted);">${deltaTxt} · Injuries (${total})</summary><div style="margin-top:0.25rem;line-height:1.4;">${lines.join("")}</div></details>`;
+  return `<details class="matchup-sub" style="margin-top:0.2rem;"><summary style="cursor:pointer;color:var(--text-muted);" title="${tip}">${deltaTxt} · Injuries (${total})</summary><div style="margin-top:0.25rem;line-height:1.4;">${lines.join("")}</div></details>`;
 }
 
 function formatScoreLine(g) {
