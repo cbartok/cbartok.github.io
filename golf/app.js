@@ -24,6 +24,7 @@ const els = {
   statBookHold: document.getElementById("stat-book-hold"),
   statTopEv: document.getElementById("stat-top-ev"),
   statTopPlayer: document.getElementById("stat-top-player"),
+  liveColHeader: document.getElementById("live-col-header"),
   bookColHeader: document.getElementById("book-col-header"),
   searchInput: document.getElementById("player-search"),
   pillBtns: document.querySelectorAll(".pill-btn"),
@@ -83,6 +84,9 @@ function updateSummary(payload) {
   const lockSuffix = payload.odds_locked ? " · Odds Locked" : "";
   els.tournamentDates.textContent = dateRange ? `${dateRange}${lockSuffix}` : "";
   els.updatedText.textContent = payload.updated_at ? `Updated ${payload.updated_at}` : "";
+  if (els.liveColHeader) {
+    els.liveColHeader.textContent = payload.state === "post" ? "Final" : "Live";
+  }
   els.bookColHeader.textContent = `${book} Odds`;
 
   els.statField.textContent = players.length;
@@ -149,6 +153,25 @@ function getFilteredPlayers() {
       if (key === "name") {
         return (a.name || "").localeCompare(b.name || "") * dir;
       }
+      if (key === "live_order") {
+        const showLive = state.payload && (state.payload.state === "in" || state.payload.state === "post");
+        const aOrder = showLive && a.live_order !== null && a.live_order !== undefined ? Number(a.live_order) : null;
+        const bOrder = showLive && b.live_order !== null && b.live_order !== undefined ? Number(b.live_order) : null;
+        const aScore = showLive ? parseLiveScore(a.live_score) : null;
+        const bScore = showLive ? parseLiveScore(b.live_score) : null;
+        const aHas = aOrder !== null || aScore !== null;
+        const bHas = bOrder !== null || bScore !== null;
+        if (!aHas && !bHas) return (b.model_win_prob || 0) - (a.model_win_prob || 0);
+        if (!aHas) return 1;
+        if (!bHas) return -1;
+        if (aOrder !== null && bOrder !== null && aOrder !== bOrder) {
+          return (aOrder - bOrder) * dir;
+        }
+        if (aScore !== null && bScore !== null && aScore !== bScore) {
+          return (aScore - bScore) * dir;
+        }
+        return (b.model_win_prob || 0) - (a.model_win_prob || 0);
+      }
       if (key === "book_odds") {
         const av = a.book_odds === null || a.book_odds === undefined ? 999999 : Number(a.book_odds);
         const bv = b.book_odds === null || b.book_odds === undefined ? 999999 : Number(b.book_odds);
@@ -160,10 +183,19 @@ function getFilteredPlayers() {
     });
 }
 
+function parseLiveScore(score) {
+  if (score === null || score === undefined) return null;
+  const s = String(score).trim().toUpperCase();
+  if (!s) return null;
+  if (s === "E" || s === "EVEN") return 0;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
 function renderTable() {
   const rows = getFilteredPlayers();
   if (!rows.length) {
-    els.tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No golfers match the current filters.</td></tr>`;
+    els.tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No golfers match the current filters.</td></tr>`;
     return;
   }
 
@@ -179,10 +211,21 @@ function renderTable() {
 
       const isWinner = winnerName && p.name && p.name.toLowerCase() === winnerName;
       const showLive = tourState === "in" || tourState === "post";
-      const liveText =
-        showLive && p.live_order !== null && p.live_order !== undefined
-          ? `#${p.live_order}${p.live_score ? ` (${p.live_score})` : ""}`
-          : "";
+      const hasLiveOrder = showLive && p.live_order !== null && p.live_order !== undefined;
+      const hasLiveScore = showLive && p.live_score !== null && p.live_score !== undefined && String(p.live_score).trim() !== "";
+      let liveHtml = `<span class="muted">—</span>`;
+      if (hasLiveOrder || hasLiveScore) {
+        const parsedScore = parseLiveScore(p.live_score);
+        const scoreColor =
+          parsedScore !== null && parsedScore < 0
+            ? "color: var(--accent);"
+            : parsedScore !== null && parsedScore > 0
+              ? "color: var(--text-muted);"
+              : "";
+        const scoreLabel = hasLiveScore ? p.live_score : "—";
+        const rankLabel = hasLiveOrder ? `#${p.live_order}` : "";
+        liveHtml = `<div style="font-weight: 600; ${scoreColor}">${scoreLabel}</div>${rankLabel ? `<div class="matchup-sub">${rankLabel}</div>` : ""}`;
+      }
 
       const tourLabel = fmtTour(p.source_tour);
       const tourCls = p.source_tour && p.source_tour !== "PGA" ? "neutral" : "";
@@ -225,10 +268,10 @@ function renderTable() {
               <span class="matchup-sub">
                 <span class="site-badge ${tourCls}">${tourLabel}</span>
                 ${roundsText ? ` · ${roundsText}` : ""}
-                ${liveText ? ` · Live: ${liveText}` : ""}
               </span>
             </div>
           </td>
+          <td class="mono">${liveHtml}</td>
           <td class="mono">
             <div style="font-weight: 600;">${fmtSg(p.expected_sg)}</div>
             <div class="matchup-sub">LT ${fmtSg(p.long_term_sg)} · Form ${fmtSg(p.recent_form_sg)}</div>
@@ -277,7 +320,7 @@ async function loadPredictions() {
     updateSortHeaders();
     renderTable();
   } catch (err) {
-    els.tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Unable to load PGA Tour predictions (${err.message}).</td></tr>`;
+    els.tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Unable to load PGA Tour predictions (${err.message}).</td></tr>`;
   }
 }
 
@@ -302,7 +345,7 @@ els.headers.forEach((th) => {
       state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
     } else {
       state.sortKey = key;
-      state.sortDir = key === "name" || key === "book_odds" ? "asc" : "desc";
+      state.sortDir = key === "name" || key === "book_odds" || key === "live_order" ? "asc" : "desc";
     }
     updateSortHeaders();
     renderTable();
