@@ -171,13 +171,16 @@ function renderTable() {
       const edgeClass = hasOdds && absEdge >= 2.0 ? "edge-strong" : "edge-mild";
       const lean = getModelLean(g);
       const isOff = g.lineup_status === "OFF";
+      const isNeutral = Number(g.neutral) === 1;
+      const sep = isNeutral ? "vs" : "@";
+      const neutralBadge = isNeutral ? ` <span class="site-badge neutral">Neutral</span>` : "";
       const poBadge = Number(g.is_playoffs) === 1 ? ` <span class="site-badge neutral">Playoffs</span>` : "";
       const tipStr = g.tip_pt || g.start_time_pt || "";
       return `
         <tr>
           <td>
             <div class="matchup-cell">
-              <span class="matchup-teams">${g.away_name} @ ${g.home_name}${poBadge}</span>
+              <span class="matchup-teams">${g.away_name} ${sep} ${g.home_name}${neutralBadge}${poBadge}</span>
               <span class="matchup-sub">${g.date || ""}${tipStr ? ` · ${tipStr}` : ""}</span>
               ${formatScoreLine(g)}
               ${formatInjuryLine(g)}
