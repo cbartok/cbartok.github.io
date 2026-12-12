@@ -95,11 +95,15 @@ function renderTable() {
       const evPct = hasOdds ? g.best_ev * 100 : null;
       const evCls = hasOdds && g.best_ev >= 0.025 ? "edge-strong" : "edge-mild";
 
+      const isNeutral = Number(g.neutral) === 1;
+      const sep = isNeutral ? "vs" : "@";
+      const neutralBadge = isNeutral ? ` <span class="site-badge neutral">Neutral</span>` : "";
+
       return `
         <tr>
           <td>
             <div class="matchup-cell">
-              <span class="matchup-teams">${g.away_abbr} @ ${g.home_abbr}</span>
+              <span class="matchup-teams">${g.away_abbr} ${sep} ${g.home_abbr}${neutralBadge}</span>
               <span class="matchup-sub">${g.away_sp} vs ${g.home_sp}</span>
               <span class="matchup-sub">${timeOrScore}</span>
             </div>
