@@ -155,15 +155,28 @@ function getFilteredPlayers() {
       }
       if (key === "live_order") {
         const showLive = state.payload && (state.payload.state === "in" || state.payload.state === "post");
+        const aTier = showLive ? liveElimTier(a) : 0;
+        const bTier = showLive ? liveElimTier(b) : 0;
+        // Always keep Made-Cut / active players strictly above CUT/MDF, and CUT/MDF above WD/DQ
+        if (aTier !== bTier) return aTier - bTier;
+
         const aOrder = showLive && a.live_order !== null && a.live_order !== undefined ? Number(a.live_order) : null;
         const bOrder = showLive && b.live_order !== null && b.live_order !== undefined ? Number(b.live_order) : null;
         const aScore = showLive ? parseLiveScore(a.live_score) : null;
         const bScore = showLive ? parseLiveScore(b.live_score) : null;
-        const aHas = aOrder !== null || aScore !== null;
-        const bHas = bOrder !== null || bScore !== null;
+        const aHas = aOrder !== null || aScore !== null || aTier > 0;
+        const bHas = bOrder !== null || bScore !== null || bTier > 0;
         if (!aHas && !bHas) return (b.model_win_prob || 0) - (a.model_win_prob || 0);
         if (!aHas) return 1;
         if (!bHas) return -1;
+
+        // Within CUT / WD / DQ tiers, always order cleanly by score ascending then order ascending
+        if (aTier > 0) {
+          if (aScore !== null && bScore !== null && aScore !== bScore) return aScore - bScore;
+          if (aOrder !== null && bOrder !== null && aOrder !== bOrder) return aOrder - bOrder;
+          return (b.model_win_prob || 0) - (a.model_win_prob || 0);
+        }
+
         if (aOrder !== null && bOrder !== null && aOrder !== bOrder) {
           return (aOrder - bOrder) * dir;
         }
@@ -181,6 +194,13 @@ function getFilteredPlayers() {
       const bv = b[key] === null || b[key] === undefined ? -9999 : Number(b[key]);
       return (av - bv) * dir;
     });
+}
+
+function liveElimTier(p) {
+  const st = String(p.live_status || "").trim().toUpperCase();
+  if (st === "CUT" || st === "MC" || st === "MDF") return 1;
+  if (st === "WD" || st === "DQ") return 2;
+  return 0;
 }
 
 function parseLiveScore(score) {
@@ -211,10 +231,15 @@ function renderTable() {
 
       const isWinner = winnerName && p.name && p.name.toLowerCase() === winnerName;
       const showLive = tourState === "in" || tourState === "post";
+      const elimStatus = showLive && p.live_status ? String(p.live_status).trim().toUpperCase() : "";
+      const isElim = Boolean(elimStatus);
       const hasLiveOrder = showLive && p.live_order !== null && p.live_order !== undefined;
       const hasLiveScore = showLive && p.live_score !== null && p.live_score !== undefined && String(p.live_score).trim() !== "";
       let liveHtml = `<span class="muted">—</span>`;
-      if (hasLiveOrder || hasLiveScore) {
+      if (isElim) {
+        const scoreSub = hasLiveScore ? `<div class="matchup-sub">${p.live_score}</div>` : "";
+        liveHtml = `<div><span class="site-badge neutral">${elimStatus}</span></div>${scoreSub}`;
+      } else if (hasLiveOrder || hasLiveScore) {
         const parsedScore = parseLiveScore(p.live_score);
         const scoreColor =
           parsedScore !== null && parsedScore < 0
@@ -223,7 +248,7 @@ function renderTable() {
               ? "color: var(--text-muted);"
               : "";
         const scoreLabel = hasLiveScore ? p.live_score : "—";
-        const rankLabel = hasLiveOrder ? `#${p.live_order}` : "";
+        const rankLabel = p.live_pos ? p.live_pos : (hasLiveOrder ? `#${p.live_order}` : "");
         liveHtml = `<div style="font-weight: 600; ${scoreColor}">${scoreLabel}</div>${rankLabel ? `<div class="matchup-sub">${rankLabel}</div>` : ""}`;
       }
 
@@ -258,7 +283,7 @@ function renderTable() {
       }
 
       return `
-        <tr>
+        <tr${isElim ? ` style="opacity: 0.62;"` : ""}>
           <td>
             <div class="matchup-cell">
               <span class="matchup-teams">
