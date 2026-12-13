@@ -156,11 +156,21 @@ function renderTable() {
       const edgeClass = hasOdds && absEdge >= 2.0 ? "edge-strong" : "edge-mild";
       const lean = getModelLean(g);
       const isNeutral = Number(g.neutral) === 1;
+      const isBowl = Number(g.is_bowl) === 1;
+      const bowlBadge = isBowl
+        ? (absEdge >= 5.0
+            ? ` <span class="site-badge neutral" title="Bowl game: model uses full-season ratings and does not price opt-outs or transfer portal departures">Bowl · Opt-out risk</span>`
+            : ` <span class="site-badge neutral">Bowl</span>`)
+        : "";
+      const hasMove = g.spread_move !== null && g.spread_move !== undefined && Math.abs(Number(g.spread_move)) >= 0.5;
+      const moveHtml = hasMove
+        ? `<div class="matchup-sub mono" title="Opened ${fmtSpread(g.open_spread)}">Move ${fmtSigned(g.spread_move)}</div>`
+        : "";
       return `
         <tr>
           <td>
             <div class="matchup-cell">
-              <span class="matchup-teams">${g.away_name} ${isNeutral ? "vs." : "@"} ${g.home_name}</span>
+              <span class="matchup-teams">${g.away_name} ${isNeutral ? "vs." : "@"} ${g.home_name}${bowlBadge}</span>
               <span class="matchup-sub">${g.date || ""}${g.start_time_pt ? ` · ${g.start_time_pt}` : ""}</span>
               ${formatScoreLine(g)}
               ${g.qb_out_note ? `<span class="matchup-sub" style="color:#b45309;font-weight:600;">⚠ ${g.qb_out_note} (applied)</span>` : ""}
@@ -168,7 +178,7 @@ function renderTable() {
             </div>
           </td>
           <td><span class="site-badge ${isNeutral ? "neutral" : ""}">${isNeutral ? "Neutral" : "Home"}</span></td>
-          <td class="mono">${fmtSpread(g.spread)}</td>
+          <td class="mono">${fmtSpread(g.spread)}${moveHtml}</td>
           <td class="mono">${fmtSigned(g.prediction)}</td>
           <td>${hasOdds ? `<span class="edge-badge mono ${edgeClass}">${fmtSigned(g.difference)}</span>` : `<span class="muted mono">—</span>`}</td>
           <td><span class="lean-text ${lean.cls}">${lean.text}</span>${formatResultBadge(g)}</td>
