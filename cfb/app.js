@@ -156,12 +156,15 @@ function renderTable() {
       const edgeClass = hasOdds && absEdge >= 2.0 ? "edge-strong" : "edge-mild";
       const lean = getModelLean(g);
       const isNeutral = Number(g.neutral) === 1;
+      const isCfp = Number(g.is_cfp) === 1;
       const isBowl = Number(g.is_bowl) === 1;
-      const bowlBadge = isBowl
-        ? (absEdge >= 5.0
-            ? ` <span class="site-badge neutral" title="Bowl game: model uses full-season ratings and does not price opt-outs or transfer portal departures">Bowl · Opt-out risk</span>`
-            : ` <span class="site-badge neutral">Bowl</span>`)
-        : "";
+      const bowlBadge = isCfp
+        ? ` <span class="site-badge">CFP</span>`
+        : isBowl
+          ? (absEdge >= 5.0
+              ? ` <span class="site-badge neutral" title="Non-CFP bowl game: model uses full-season ratings and does not price opt-outs or transfer portal departures">Bowl · Opt-out risk</span>`
+              : ` <span class="site-badge neutral">Bowl</span>`)
+          : "";
       const hasMove = g.spread_move !== null && g.spread_move !== undefined && Math.abs(Number(g.spread_move)) >= 0.5;
       const moveHtml = hasMove
         ? `<div class="matchup-sub mono" title="Opened ${fmtSpread(g.open_spread)}">Move ${fmtSigned(g.spread_move)}</div>`
