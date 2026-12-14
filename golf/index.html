@@ -93,6 +93,7 @@
 
       <div class="filter-pills" role="group" aria-label="Quick filters">
         <button class="pill-btn active" data-filter="all" type="button">All Players</button>
+        <button class="pill-btn" data-filter="card" type="button">Weekly Card</button>
         <button class="pill-btn" data-filter="ev" type="button">+EV Only</button>
         <button class="pill-btn" data-filter="top10" type="button">Top 10 Model</button>
         <button class="pill-btn" data-filter="odds" type="button">Has Odds</button>
@@ -132,7 +133,10 @@
           adjustments for turf/grass fit (Bermuda, Bentgrass, Poa Annua, Links) and Ridge-regularized
           per-course Strokes Gained profiles. Exact 72-hole outright win probabilities are computed
           via 160-point Gaussian numerical integration (&sigma; = 2.83) and compared against live
-          FanDuel outright odds with power-devigged market probabilities. Source code in
+          FanDuel outright odds with power-devigged market probabilities. The <strong>Weekly Card</strong>
+          applies portfolio guardrails (EV &ge; 10% with SG splits or &ge; 20% without, &ge; 24 sampled
+          rounds, odds &le; +15000, win prob &ge; 0.75%) and selects up to the Top 6 qualified plays
+          ranked by Quarter-Kelly, capped at 4.0% total weekly exposure. Source code in
           <a href="https://github.com/cbartok/sports_models/tree/master/Golf" target="_blank" rel="noopener noreferrer">cbartok/sports_models/Golf</a>.
         </p>
       </article>

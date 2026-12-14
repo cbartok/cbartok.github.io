@@ -103,12 +103,15 @@ function updateSummary(payload) {
   }
 
   const plusEv = players.filter((p) => p.ev_pct !== null && p.ev_pct !== undefined && p.ev_pct > 0);
-  els.statEvCount.textContent = plusEv.length;
+  const cardPlays = players.filter((p) => Boolean(p.on_card));
+  const cardBudget = cardPlays.reduce((acc, p) => acc + (Number(p.card_stake_pct) || 0), 0);
+  els.statEvCount.textContent = cardPlays.length > 0 ? `${cardPlays.length} Card / ${plusEv.length} +EV` : plusEv.length;
   const holdStr =
     payload.market_hold_pct !== null && payload.market_hold_pct !== undefined
       ? ` (${Number(payload.market_hold_pct).toFixed(1)}% hold)`
       : "";
-  els.statBookHold.textContent = `Against ${payload.odds_locked ? "closing" : "live"} ${book}${holdStr}`;
+  const budgetStr = cardPlays.length > 0 ? `Card stake: ${cardBudget.toFixed(2)}% · ` : "";
+  els.statBookHold.textContent = `${budgetStr}${payload.odds_locked ? "Closing" : "Live"} ${book}${holdStr}`;
 
   const withEv = players.filter((p) => p.ev_pct !== null && p.ev_pct !== undefined);
   if (withEv.length > 0) {
@@ -135,6 +138,9 @@ function getFilteredPlayers() {
       if (q) {
         const hay = `${p.name} ${p.source_tour || ""} ${fmtTour(p.source_tour)}`.toLowerCase();
         if (!hay.includes(q)) return false;
+      }
+      if (state.filter === "card" && !p.on_card) {
+        return false;
       }
       if (state.filter === "ev" && (p.ev_pct === null || p.ev_pct === undefined || p.ev_pct <= 0)) {
         return false;
@@ -282,12 +288,23 @@ function renderTable() {
         moveHtml = ` <span style="font-size: 0.75rem; font-weight: 600; color: ${color};" title="${title}">${arrow} ${fmtAmerican(p.open_book_odds)}</span>`;
       }
 
+      const isCard = Boolean(p.on_card);
+      const cardBadge = isCard
+        ? `<span class="edge-badge edge-strong" style="margin-left: 0.4rem; font-size: 0.72rem;" title="Qualified Weekly Card play (Quarter-Kelly ranked)">Card #${p.card_rank}</span>`
+        : "";
+      const cardSubHtml = isCard && p.card_stake_pct !== null && p.card_stake_pct !== undefined
+        ? `<div class="matchup-sub" style="color: var(--accent); font-weight: 600;">Stake: ${Number(p.card_stake_pct).toFixed(2)}%</div>`
+        : hasEv && evVal > 0 && p.ev_block_reason
+          ? `<div class="matchup-sub" title="Filtered from Weekly Card by guardrails">Filtered: ${p.ev_block_reason}</div>`
+          : `<div class="matchup-sub">Implied: ${fmtPct(p.market_implied_prob)}</div>`;
+
       return `
         <tr${isElim ? ` style="opacity: 0.62;"` : ""}>
           <td>
             <div class="matchup-cell">
               <span class="matchup-teams">
                 ${p.name}
+                ${cardBadge}
                 ${isWinner ? `<span class="edge-badge edge-strong" style="margin-left: 0.4rem; font-size: 0.72rem;">Winner</span>` : ""}
               </span>
               <span class="matchup-sub">
@@ -316,7 +333,7 @@ function renderTable() {
           <td>
             ${
               hasEv
-                ? `<span class="edge-badge mono ${evCls}">${evVal >= 0 ? "+" : ""}${evVal.toFixed(1)}% EV</span><div class="matchup-sub">Implied: ${fmtPct(p.market_implied_prob)}</div>`
+                ? `<span class="edge-badge mono ${evCls}">${evVal >= 0 ? "+" : ""}${evVal.toFixed(1)}% EV</span>${cardSubHtml}`
                 : `<span class="muted mono">—</span>`
             }
           </td>
