@@ -111,6 +111,13 @@ function renderTable() {
   });
 
   rows.sort((a, b) => {
+    if (state.sortKey === "start_time") {
+      const ta = a.start_time ? Date.parse(a.start_time) : Number.MAX_SAFE_INTEGER;
+      const tb = b.start_time ? Date.parse(b.start_time) : Number.MAX_SAFE_INTEGER;
+      const va = Number.isFinite(ta) ? ta : Number.MAX_SAFE_INTEGER;
+      const vb = Number.isFinite(tb) ? tb : Number.MAX_SAFE_INTEGER;
+      return state.sortDir === "asc" ? va - vb : vb - va;
+    }
     const va = a[state.sortKey] ?? -999;
     const vb = b[state.sortKey] ?? -999;
     return state.sortDir === "desc" ? vb - va : va - vb;
@@ -119,6 +126,17 @@ function renderTable() {
   if (!rows.length) {
     els.tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No matches found for the current filter.</td></tr>`;
     return;
+  }
+
+  function fmtStartPt(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    try {
+      return d.toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }) + " PT";
+    } catch {
+      return "";
+    }
   }
 
   els.tbody.innerHTML = rows
@@ -158,9 +176,10 @@ function renderTable() {
         }
       }
 
+      const startPt = fmtStartPt(m.start_time);
       const statusMeta = m.score
         ? `<div class="mono" style="font-size:0.84rem;font-weight:600;">${escapeHtml(m.score)}</div><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(m.status_detail || m.status)}</div>`
-        : `<div style="font-size:0.84rem;font-weight:500;">${escapeHtml(m.status === "Preview" ? "Scheduled" : m.status)}</div><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(m.match_date)}${m.best_of === 5 ? " · Best of 5" : ""}</div>`;
+        : `<div style="font-size:0.84rem;font-weight:500;">${escapeHtml(m.status === "Preview" ? "Scheduled" : m.status)}</div><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(m.match_date)}${startPt ? ` · ${escapeHtml(startPt)}` : ""}${m.best_of === 5 ? " · Best of 5" : ""}</div>`;
 
       return `
         <tr>
@@ -223,7 +242,7 @@ els.headers.forEach((th) => {
       state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
     } else {
       state.sortKey = key;
-      state.sortDir = "desc";
+      state.sortDir = key === "start_time" ? "asc" : "desc";
     }
     renderTable();
   });
