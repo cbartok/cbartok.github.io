@@ -156,6 +156,11 @@ function renderTable() {
       const edgeClass = hasOdds && absEdge >= 2.0 ? "edge-strong" : "edge-mild";
       const lean = getModelLean(g);
       const isNeutral = Number(g.neutral) === 1;
+      const isSemiHome = isNeutral && Boolean(g.semi_home_team);
+      const semiAdj = Number(g.semi_home_adj || 0);
+      const siteCellHtml = isSemiHome
+        ? `<span class="site-badge" title="Backyard neutral-site adjustment applied (${semiAdj >= 0 ? "+" : ""}${semiAdj.toFixed(2)} pts to home side)">Semi-Home</span><div class="matchup-sub">${g.semi_home_team}${g.semi_home_dist_mi !== null && g.semi_home_dist_mi !== undefined ? ` (${g.semi_home_dist_mi} mi)` : ""}</div>`
+        : `<span class="site-badge ${isNeutral ? "neutral" : ""}">${isNeutral ? "Neutral" : "Home"}</span>`;
       return `
         <tr>
           <td>
@@ -166,7 +171,7 @@ function renderTable() {
               ${formatInjuryLine(g)}
             </div>
           </td>
-          <td><span class="site-badge ${isNeutral ? "neutral" : ""}">${isNeutral ? "Neutral" : "Home"}</span></td>
+          <td>${siteCellHtml}</td>
           <td class="mono">${fmtSpread(g.spread)}</td>
           <td class="mono">${fmtSigned(g.prediction)}</td>
           <td>${hasOdds ? `<span class="edge-badge mono ${edgeClass}">${fmtSigned(g.difference)}</span>` : `<span class="muted mono">—</span>`}</td>
