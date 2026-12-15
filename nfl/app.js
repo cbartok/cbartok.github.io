@@ -45,7 +45,7 @@ function getModelLean(g) {
     return { text: `${fav} by ${Math.abs(g.prediction).toFixed(1)}`, cls: "muted" };
   }
   const diff = Number(g.difference);
-  if (Math.abs(diff) < 0.05) return { text: "No Edge", cls: "muted" };
+  if (Math.abs(diff) < 0.01) return { text: "No Edge", cls: "muted" };
   if (diff > 0) {
     const homeLine = -Number(g.spread);
     return { text: `${g.home_name} (${homeLine > 0 ? "+" : ""}${homeLine.toFixed(1)})`, cls: "lean-home" };
